@@ -44,6 +44,7 @@ function stories_get_color_schemes() {
 				'--accent-background-1'        => '#539067',
 				'--accent-background-2'        => '#89c39d',
 				'--bright-line'				   => '#ffffff',
+				'--button-primary-background'  => '#8bc34a',
 				'--shadow-color'			   => '#092327',
 			),
 		),
@@ -72,6 +73,7 @@ function stories_get_color_schemes() {
 				'--accent-background-1'        => '#0c3875',
 				'--accent-background-2'        => '#1a87ff',
 				'--bright-line'                => '#ffffff',
+				'--button-primary-background'  => '#0079ff',
 				'--shadow-color'               => '#06152d',
 			),
 		),
@@ -105,6 +107,7 @@ function stories_get_color_schemes() {
 				'--accent-background-1'        => '#AF3E4D',
 				'--accent-background-2'        => '#F90093',
 				'--bright-line'                => '#ffffff',
+				'--button-primary-background'  => '#AF3E4D',
 				'--shadow-color'               => '#655731',
 			),
 		),
@@ -133,6 +136,7 @@ function stories_get_color_schemes() {
 				'--accent-background-1'        => '#4c1d95',
 				'--accent-background-2'        => '#7c3aed',
 				'--bright-line'                => '#ffffff',
+				'--button-primary-background'  => '#8b5cf6',
 				'--shadow-color'               => '#18181b',
 			),
 		),
@@ -161,6 +165,7 @@ function stories_get_color_schemes() {
 				'--accent-background-1'        => '#881337',
 				'--accent-background-2'        => '#e11d48',
 				'--bright-line'                => '#ffffff',
+				'--button-primary-background'  => '#f43f5e',
 				'--shadow-color'               => '#1f1315',
 			),
 		),
@@ -189,6 +194,7 @@ function stories_get_color_schemes() {
 				'--accent-background-1'        => '#1e293b',
 				'--accent-background-2'        => '#475569',
 				'--bright-line'                => '#ffffff',
+				'--button-primary-background'  => '#334155',
 				'--shadow-color'			   => '#020617',
 			),
 		),
@@ -224,6 +230,7 @@ function stories_get_color_schemes() {
 				'--accent-background-1'        => '#1e3a8a',
 				'--accent-background-2'        => '#0284c7',
 				'--bright-line'                => '#ffffff11',
+				'--button-primary-background'  => '#0ea5e9',
 				'--shadow-color'               => '#02040a',
 			),
 		),
@@ -266,30 +273,96 @@ function stories_get_active_color_scheme() {
 }
 
 /**
- * Generate CSS variables for the active color scheme.
+ * Get default base color variables (neutrals, texts, surfaces, and format badges).
  *
- * @return string CSS string.
+ * Provides fallback values for all color tokens so that main.css does not need
+ * to declare hardcoded colors in :root.
+ *
+ * @return array Associative array of CSS variable name => value.
  */
-function stories_get_color_scheme_css() {
+function stories_get_default_color_vars() {
+	return array(
+		// Brand & Palette Defaults (Evergreen baseline)
+		'--color-primary'              => '#8bc34a',
+		'--color-primary-hover'        => '#7cb342',
+		'--color-primary-light'        => '#eff1e1',
+		'--color-primary-accent'       => '#47b23c',
+		'--color-primary-accent-light' => '#9bae3a',
+		'--button-primary-background'  => '#89c39d',
+		'--color-secondary'            => '#dae3da',
+		'--color-tertiary'             => '#a8b9a8',
+		'--color-quaternary'           => '#b2c2b2',
+		'--bg-body'                    => '#f5f7f5',
+		'--header-background'          => '#eaeeea',
+		'--footer-background'          => '#092327',
+		'--accent-background-1'        => '#539067',
+		'--accent-background-2'        => '#89c39d',
+		'--bright-line'                => '#ffffff',
+		'--shadow-color'               => '#404554',
+
+		// Neutrals & Text
+		'--color-text-heading'         => '#404554',
+		'--color-text-body'            => '#2d3748',
+		'--color-text-muted'           => '#718096',
+		'--color-text-light'           => '#f8fafc',
+		'--color-text-white'           => '#ffffff',
+		'--color-text-subtle'          => '#cbd5e1',
+		'--color-text-footer'          => '#a0aec0',
+		'--color-white'                => '#ffffff',
+		'--color-black'                => '#000000',
+
+		// Backgrounds, Surfaces & Borders
+		'--bg-card'                    => '#ffffff',
+		'--bg-dark'                    => '#1a202c',
+		'--bg-overlay'                 => 'color-mix(in srgb, var(--footer-background, #092327), transparent 2%)',
+		'--bg-bar-glass'               => 'rgba(255, 255, 255, 0.65)',
+		'--bg-controls-glass'          => 'rgba(255, 255, 255, 0.75)',
+		'--bg-quote-front'             => '#f7fafc',
+		'--border-light'               => '#e1e8ed',
+
+		// Format Badges & Accents
+		'--format-video-bg'            => '#feebc8',
+		'--format-video-color'         => '#c05621',
+		'--format-video-border'        => '#fbd38d',
+		'--format-gallery-bg'          => '#ebf8ff',
+		'--format-gallery-color'       => '#2c5282',
+		'--format-gallery-border'      => '#90cdf4',
+		'--format-quote-bg'            => '#faf5ff',
+		'--format-quote-color'         => '#6b46c1',
+		'--format-quote-border'        => '#e9d8fd',
+		'--format-quote-accent'        => '#805ad5',
+		'--format-audio-bg'            => '#e6fffa',
+		'--format-audio-color'         => '#234e52',
+		'--format-audio-border'        => '#b2f5ea',
+	);
+}
+
+/**
+ * Retrieve the resolved associative array of CSS variables for the active color scheme.
+ *
+ * @return array Associative array of CSS variable => value.
+ */
+function stories_get_active_color_scheme_vars() {
 	$scheme_key = stories_get_active_color_scheme();
 	$schemes    = stories_get_color_schemes();
 	$options    = get_option( 'stories_theme_options', array() );
 
-	$css_vars = array();
+	// Start with complete base defaults (neutrals, texts, surfaces, badges).
+	$css_vars = stories_get_default_color_vars();
 
 	if ( 'custom' === $scheme_key ) {
 		if ( ! empty( $options['custom_color_primary'] ) ) {
-			$primary                                 = sanitize_hex_color( $options['custom_color_primary'] );
-			$css_vars['--color-primary']             = $primary;
-			$css_vars['--color-primary-hover']       = $primary;
-			$css_vars['--color-primary-light']       = 'color-mix(in srgb, ' . $primary . ' 15%, #ffffff)';
+			$primary                                  = sanitize_hex_color( $options['custom_color_primary'] );
+			$css_vars['--color-primary']              = $primary;
+			$css_vars['--color-primary-hover']        = $primary;
+			$css_vars['--color-primary-light']        = 'color-mix(in srgb, ' . $primary . ' 15%, #ffffff)';
 			$css_vars['--color-primary-accent-light'] = $primary;
 		}
 		if ( ! empty( $options['custom_color_accent'] ) ) {
-			$accent                            = sanitize_hex_color( $options['custom_color_accent'] );
+			$accent                             = sanitize_hex_color( $options['custom_color_accent'] );
 			$css_vars['--color-primary-accent'] = $accent;
-			$css_vars['--accent-background-1'] = $accent;
-			$css_vars['--accent-background-2'] = 'color-mix(in srgb, ' . $accent . ' 60%, #ffffff)';
+			$css_vars['--accent-background-1']  = $accent;
+			$css_vars['--accent-background-2']  = 'color-mix(in srgb, ' . $accent . ' 60%, #ffffff)';
 		}
 		if ( ! empty( $options['custom_bg_body'] ) ) {
 			$css_vars['--bg-body'] = sanitize_hex_color( $options['custom_bg_body'] );
@@ -301,13 +374,25 @@ function stories_get_color_scheme_css() {
 			$css_vars['--footer-background'] = sanitize_hex_color( $options['custom_footer_bg'] );
 		}
 	} elseif ( isset( $schemes[ $scheme_key ] ) && ! empty( $schemes[ $scheme_key ]['vars'] ) ) {
-		$css_vars = $schemes[ $scheme_key ]['vars'];
+		// Merge scheme specific vars over the base defaults.
+		$css_vars = array_merge( $css_vars, $schemes[ $scheme_key ]['vars'] );
 	}
 
-	// Loop gap
+	// Loop gap.
 	if ( ! empty( $options['loop_gap'] ) ) {
 		$css_vars['--loop-gap'] = sanitize_text_field( $options['loop_gap'] );
 	}
+
+	return $css_vars;
+}
+
+/**
+ * Generate CSS variables for the active color scheme.
+ *
+ * @return string CSS string.
+ */
+function stories_get_color_scheme_css() {
+	$css_vars = stories_get_active_color_scheme_vars();
 
 	if ( empty( $css_vars ) ) {
 		return '';
@@ -323,7 +408,170 @@ function stories_get_color_scheme_css() {
 }
 
 /**
- * Enqueue dynamic color scheme CSS inline with stories-main.
+ * Generate the dynamic editor color palette based on the active color scheme.
+ *
+ * @return array Array of palette items suitable for theme.json settings.color.palette.
+ */
+function stories_get_active_editor_palette() {
+	$vars       = stories_get_active_color_scheme_vars();
+	$scheme_key = stories_get_active_color_scheme();
+	$schemes    = stories_get_color_schemes();
+
+	$scheme_label = isset( $schemes[ $scheme_key ]['label'] ) ? $schemes[ $scheme_key ]['label'] : __( 'Tema', 'stories' );
+	$short_label  = trim( explode( '/', $scheme_label )[0] );
+
+	$active_items = array(
+		array(
+			'slug'  => 'primary',
+			'name'  => sprintf( __( 'Primario (%s)', 'stories' ), $short_label ),
+			'color' => $vars['--color-primary'],
+		),
+		array(
+			'slug'  => 'accent',
+			'name'  => sprintf( __( 'Acento (%s)', 'stories' ), $short_label ),
+			'color' => $vars['--color-primary-accent'],
+		),
+		array(
+			'slug'  => 'primary-light',
+			'name'  => sprintf( __( 'Primario claro (%s)', 'stories' ), $short_label ),
+			'color' => $vars['--color-primary-light'],
+		),
+		array(
+			'slug'  => 'secondary',
+			'name'  => sprintf( __( 'Secundario (%s)', 'stories' ), $short_label ),
+			'color' => $vars['--color-secondary'],
+		),
+		array(
+			'slug'  => 'tertiary',
+			'name'  => sprintf( __( 'Terciario (%s)', 'stories' ), $short_label ),
+			'color' => $vars['--color-tertiary'],
+		),
+		array(
+			'slug'  => 'quaternary',
+			'name'  => sprintf( __( 'Cuaternario (%s)', 'stories' ), $short_label ),
+			'color' => $vars['--color-quaternary'],
+		),
+		array(
+			'slug'  => 'accent-1',
+			'name'  => sprintf( __( 'Acento 1 (%s)', 'stories' ), $short_label ),
+			'color' => $vars['--accent-background-1'],
+		),
+		array(
+			'slug'  => 'accent-2',
+			'name'  => sprintf( __( 'Acento 2 (%s)', 'stories' ), $short_label ),
+			'color' => $vars['--accent-background-2'],
+		),
+		array(
+			'slug'  => 'bg-body',
+			'name'  => sprintf( __( 'Fondo del cuerpo (%s)', 'stories' ), $short_label ),
+			'color' => $vars['--bg-body'],
+		),
+		array(
+			'slug'  => 'header-bg',
+			'name'  => sprintf( __( 'Fondo cabecera (%s)', 'stories' ), $short_label ),
+			'color' => $vars['--header-background'],
+		),
+		array(
+			'slug'  => 'footer-bg',
+			'name'  => sprintf( __( 'Fondo pie (%s)', 'stories' ), $short_label ),
+			'color' => $vars['--footer-background'],
+		),
+		array(
+			'slug'  => 'base',
+			'name'  => __( 'Base', 'stories' ),
+			'color' => $vars['--bg-body'],
+		),
+		array(
+			'slug'  => 'contrast',
+			'name'  => __( 'Contraste', 'stories' ),
+			'color' => $vars['--color-text-heading'],
+		),
+		array(
+			'slug'  => 'text-heading',
+			'name'  => __( 'Texto encabezados', 'stories' ),
+			'color' => $vars['--color-text-heading'],
+		),
+		array(
+			'slug'  => 'text-body',
+			'name'  => __( 'Texto cuerpo', 'stories' ),
+			'color' => $vars['--color-text-body'],
+		),
+		array(
+			'slug'  => 'text-muted',
+			'name'  => __( 'Texto atenuado', 'stories' ),
+			'color' => $vars['--color-text-muted'],
+		),
+		array(
+			'slug'  => 'white',
+			'name'  => __( 'Blanco', 'stories' ),
+			'color' => $vars['--color-white'],
+		),
+		array(
+			'slug'  => 'black',
+			'name'  => __( 'Negro', 'stories' ),
+			'color' => $vars['--color-black'],
+		),
+	);
+
+	// Read existing static utility colors from theme.json (e.g. line, alpha colors) and append if not already in palette.
+	static $existing_palette = null;
+	if ( null === $existing_palette ) {
+		$existing_palette = array();
+		$theme_json_path  = STORIES_DIR . '/theme.json';
+		if ( file_exists( $theme_json_path ) ) {
+			$raw  = file_get_contents( $theme_json_path );
+			$data = json_decode( $raw, true );
+			if ( ! empty( $data['settings']['color']['palette'] ) && is_array( $data['settings']['color']['palette'] ) ) {
+				$existing_palette = $data['settings']['color']['palette'];
+			}
+		}
+	}
+
+	$used_slugs = array_flip( array_column( $active_items, 'slug' ) );
+	foreach ( $existing_palette as $item ) {
+		if ( isset( $item['slug'] ) && ! isset( $used_slugs[ $item['slug'] ] ) ) {
+			$active_items[] = $item;
+			$used_slugs[ $item['slug'] ] = true;
+		}
+	}
+
+	return apply_filters( 'stories_editor_color_palette', $active_items, $scheme_key, $vars );
+}
+
+/**
+ * Inject the active color scheme palette into theme.json for the block editor.
+ *
+ * @param WP_Theme_JSON_Data $theme_json Theme JSON data instance.
+ * @return WP_Theme_JSON_Data
+ */
+function stories_override_theme_json_colors( $theme_json ) {
+	static $is_running = false;
+
+	if ( $is_running ) {
+		return $theme_json;
+	}
+
+	$is_running = true;
+
+	$palette  = stories_get_active_editor_palette();
+	$new_data = array(
+		'version'  => 3,
+		'settings' => array(
+			'color' => array(
+				'palette' => $palette,
+			),
+		),
+	);
+
+	$result     = $theme_json->update_with( $new_data );
+	$is_running = false;
+
+	return $result;
+}
+add_filter( 'wp_theme_json_data_theme', 'stories_override_theme_json_colors', 25 );
+
+/**
+ * Enqueue dynamic color scheme CSS inline with stories-main on frontend.
  */
 function stories_enqueue_color_scheme_css() {
 	$css = stories_get_color_scheme_css();
@@ -332,3 +580,22 @@ function stories_enqueue_color_scheme_css() {
 	}
 }
 add_action( 'wp_enqueue_scripts', 'stories_enqueue_color_scheme_css', 20 );
+
+/**
+ * Enqueue active color scheme CSS variables and table styles inside the block editor canvas.
+ */
+function stories_enqueue_block_editor_colors() {
+	$vars = stories_get_active_color_scheme_vars();
+	if ( empty( $vars ) ) {
+		return;
+	}
+
+	$css = ":root, .editor-styles-wrapper {\n";
+	foreach ( $vars as $var => $value ) {
+		$css .= "\t{$var}: {$value};\n";
+	}
+	$css .= "}\n";
+
+	wp_add_inline_style( 'wp-block-editor', $css );
+}
+add_action( 'enqueue_block_editor_assets', 'stories_enqueue_block_editor_colors' );
