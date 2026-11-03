@@ -33,7 +33,7 @@ $container_classes = 'stories-standard-container' . ( ! $has_thumb ? ' has-no-th
 		</div>
 
 		<!-- Information Overlay Card showing Categories & Tags -->
-		<div class="info-overlay quote-info-overlay">
+		<div class="info-overlay">
 			<header class="entry-header">
 				<div class="entry-badge">
 					<?php stories_post_type_badge(); ?>
