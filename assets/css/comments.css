@@ -135,9 +135,13 @@
 #commentform .comment-form-cookies-consent {
     position: relative;
     display: flex;
-    align-items: center;
+    align-items: top;
     gap: 0.5rem;
     margin: 1rem 0;
+
+    & #wp-comment-cookies-consent {
+        transform: translateY(2px);
+    }
 }
 
 /* ==========================================================================

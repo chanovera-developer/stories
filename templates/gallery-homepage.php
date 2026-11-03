@@ -94,12 +94,29 @@ get_header(); ?>
 							$loop_design = 'default';
 						}
 
-						if ( 'default' !== $loop_design && locate_template( "template-parts/{$loop_design}/content-ajax.php" ) ) {
-							get_template_part( "template-parts/{$loop_design}/content", 'ajax' );
-						} elseif ( locate_template( 'template-parts/content-ajax.php' ) ) {
-							get_template_part( 'template-parts/content', 'ajax' );
-						} elseif ( locate_template( 'template-parts/loop00/content-ajax.php' ) ) {
-							get_template_part( 'template-parts/loop00/content', 'ajax' );
+						$rendered = false;
+						if ( 'default' !== $loop_design ) {
+							$candidate_dirs = array( $loop_design );
+							$suffix         = preg_replace( '/^(main|loop)/', '', $loop_design );
+							if ( ! empty( $suffix ) ) {
+								$candidate_dirs[] = 'loop' . $suffix;
+								$candidate_dirs[] = 'main' . $suffix;
+							}
+							foreach ( array_unique( $candidate_dirs ) as $dir ) {
+								if ( locate_template( "template-parts/{$dir}/content-ajax.php" ) ) {
+									get_template_part( "template-parts/{$dir}/content", 'ajax' );
+									$rendered = true;
+									break;
+								}
+							}
+						}
+
+						if ( ! $rendered ) {
+							if ( locate_template( 'template-parts/content-ajax.php' ) ) {
+								get_template_part( 'template-parts/content', 'ajax' );
+							} elseif ( locate_template( 'template-parts/loop00/content-ajax.php' ) ) {
+								get_template_part( 'template-parts/loop00/content', 'ajax' );
+							}
 						}
 					endwhile;
 				else :

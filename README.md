@@ -94,7 +94,7 @@ Sistema de reacciones sin plugins externos:
 |---------|------------|
 | **Preload de CSS crítico** | Inyecta `<link rel="preload">` para `main.css` en el `<head>` para mejorar el FCP. |
 | **Defer de scripts** | Añade el atributo `defer` automáticamente a todos los scripts del tema, eliminando JavaScript que bloquee el renderizado. |
-| **CSS asíncrono** | Los estilos no críticos (`rounded.css`, `comments.css`, `related.css`) se cargan de forma asíncrona con `media="print" onload`. |
+| **CSS asíncrono** | Los estilos no críticos (`comments.css`, `related.css`) se cargan de forma asíncrona con `media="print" onload`. |
 | **Versionado por mtime** | Los assets CSS/JS se versionan con `filemtime()` para cache-busting automático. |
 | **Desactivar emojis** | Elimina scripts y estilos de emojis de WordPress para usar emojis nativos del sistema. |
 | **Desactivar CSS de bloques** | Evita cargar `wp-block-library` y `global-styles` en el frontend. |
@@ -136,7 +136,6 @@ El estilo activo se aplica como clase CSS al `<body>` (`pagination-style-*`) y a
 - **Comentarios HTML5** con formulario estilizado y avatar a 70px.
 - **Badges de formato** de entrada con icono SVG junto a cada tarjeta del loop.
 - **Tiempo estimado de lectura** calculado dinámicamente (200 palabras/minuto).
-- **Efectos Squircle y bordes redondeados**: `rounded.css` con soporte para navegadores Chromium mediante detección JS de clase `.is-chromium`.
 - **Soporte para Sidebars y Widgets**: Dos áreas de widgets registradas (`sidebar-1` para blog/entradas/archivos y `sidebar-page` para páginas estáticas). Si no contienen widgets, el contenido se expande automáticamente al 100% sin dejar huecos vacíos (`.no-sidebar`); con widgets activos (`.has-sidebar`), activa el layout adaptable de dos columnas con estilo card, squircles, y soporte completo para widgets nativos y bloques de Gutenberg.
 
 ---
@@ -193,7 +192,6 @@ stories/
 │   ├── css/
 │   │   ├── admin-options.css        # Estilos del panel de opciones en WP Admin
 │   │   ├── comments.css             # Estilos de sección de comentarios
-│   │   ├── custom-forms.css         # Estilos para formularios personalizados
 │   │   ├── loop.css                 # Estilos del loop principal (por defecto)
 │   │   ├── loop00.css               # Estilos para el diseño de loop Loop00
 │   │   ├── loop01.css               # Estilos para el diseño de loop Loop01
@@ -201,7 +199,6 @@ stories/
 │   │   ├── pagination.css           # Estilos de paginación (3 variantes)
 │   │   ├── posts.css                # Estilos de tarjetas de posts
 │   │   ├── related.css              # Estilos del carrusel de posts relacionados
-│   │   ├── rounded.css              # Bordes redondeados y squircle (Chromium)
 │   │   └── single.css               # Estilos de vista singular de entrada
 │   ├── js/
 │   │   ├── ajax.js                  # Llamadas AJAX del frontend
@@ -270,7 +267,7 @@ Accede desde **Stories** en el menú lateral de WordPress Admin. Las secciones d
 | **Google Tag Manager** | Activar GTM/Analytics, ID del contenedor (`GTM-XXXX` o `G-XXXX`) |
 | **Optimización del HEAD** | Desactivar emojis, CSS de bloques, meta tags innecesarios, oEmbed |
 | **Soporte Multilenguaje** | Activar selector de idioma ES/EN, loops filtrados por idioma |
-| **Estilos y Apariencia** | Detección Chromium, `rounded.css`, esquema de color, colores personalizados, diseño de loop, gap del loop, estilo de paginación |
+| **Estilos y Apariencia** | Detección Chromium, esquema de color, colores personalizados, diseño de loop, gap del loop, estilo de paginación |
 | **Pie de Página** | Logo del footer (Media Library), título bilingüe, biografía bilingüe |
 
 ---

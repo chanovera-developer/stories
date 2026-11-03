@@ -2804,3 +2804,396 @@ body.stories-lightbox-open {
         mask-image: linear-gradient(to bottom, transparent 0%, black 1.5rem, black 100%), linear-gradient(black, black);
     }
 }
+
+/*
+ * =========================================================================
+ * INPUTS
+ * =========================================================================
+ */
+
+::-webkit-search-cancel-button {
+    display: none;
+}
+
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill {
+    box-shadow: 0 0 0px 1000px var(--color-white, var(--bg-body)) inset !important;
+    -webkit-text-fill-color: var(--color-text-body);
+    transition: border-color .3s ease-in-out;
+}
+
+label:not([for="wp-comment-cookies-consent"]) {
+    margin-bottom: .25rem;
+    display: inline-block;
+    font-size: var(--wp--preset--font-size--small);
+}
+
+input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]),
+textarea,
+select {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 37px;
+    padding: .5rem .75rem;
+    font-family: var(--wp--preset--font-family--manrope);
+    font-size: var(--wp--preset--font-size--medium);
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--color-text-body);
+    background-color: transparent;
+    border: .063rem solid color-mix(in srgb, var(--color-text-body) 50%, transparent 50%);
+    border-radius: 8px;
+    transition: border-color .3s ease, box-shadow .3s ease;
+
+    &:hover {
+        border-color: var(--color-primary);
+    }
+
+    &:focus-visible {
+        outline: none;
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--color-primary), transparent 75%);
+    }
+
+    &:focus {
+        outline: none;
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 1px var(--color-primary), 0 0 0 .2rem color-mix(in srgb, var(--color-primary), transparent 75%);
+    }
+
+    &::placeholder {
+        font-family: var(--wp--preset--font-family--manrope);
+        font-size: var(--wp--preset--font-size--medium);
+        color: rgba(0, 0, 0, 0.4);
+    }
+}
+
+select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 14px 14px;
+}
+
+textarea {
+    height: 6rem;
+}
+
+.search-form {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+
+    & label {
+        margin-bottom: 0;
+    }
+}
+
+/*
+ * =========================================================================
+ * BUTTONS
+ * =========================================================================
+ */
+
+button {
+    font-family: var(--wp--preset--font-family--manrope);
+    font-size: var(--wp--preset--font-size--medium);
+    font-weight: 500;
+}
+
+.btn,
+#submit,
+.wpcf7-submit,
+.wp-element-button,
+.search-submit {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--wp--preset--font-family--manrope);
+    font-size: var(--wp--preset--font-size--medium);
+    font-weight: 500;
+    height: 37px;
+    padding: .5rem 1rem;
+    transition: all 0.3s ease;
+
+    &:hover {
+        cursor: pointer;
+    }
+
+    &:has(svg) {
+        gap: .5rem;
+
+        & svg {
+            width: 1rem;
+            height: 1rem;
+        }
+    }
+
+    &:active {
+        transform: translateY(2px);
+    }
+
+    &:focus-visible {
+        outline: none;
+        border-color: var(--color-primary);
+        background-color: var(--color-primary);
+        color: #ffffff;
+    }
+
+    &.primary {
+        position: relative;
+        overflow: hidden;
+        background-color: var(--button-primary-background);
+        color: #ffffff;
+        border: none;
+        box-shadow: 0 2px 6px color-mix(in srgb, var(--shadow-color), transparent 70%);
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg,
+                    transparent 0%,
+                    rgba(255, 255, 255, 0.25) 50%,
+                    transparent 100%);
+            transform: skewX(-20deg);
+            pointer-events: none;
+        }
+
+        &:hover {
+            box-shadow: 0 3px 9px color-mix(in srgb, var(--shadow-color), transparent 70%);
+            filter: brightness(1.1);
+
+            &::before {
+                animation: btn-shimmer 3.5s ease-in-out forwards;
+            }
+        }
+
+        &.disabled {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--color-text-muted);
+            box-shadow: none;
+
+            &:hover {
+                cursor: not-allowed;
+                box-shadow: none;
+            }
+        }
+    }
+
+    &.alert {
+        background-color: #f43f5e;
+        border: 1px solid #f43f5e;
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(244, 63, 94, 0.3);
+        transition: all .3s ease;
+
+        &:hover {
+            box-shadow: 0 4px 12px rgba(244, 63, 94, 0.4);
+            filter: brightness(1.1);
+        }
+    }
+
+    &.secondary {
+        background-color: var(--bg-card);
+        border: 1px solid var(--color-border);
+        color: var(--color-text-body);
+
+        &:hover {
+            background-color: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #ffffff;
+        }
+    }
+
+    &.go-contact {
+        background-color: #008000;
+        border-color: #008000;
+        color: #ffffff;
+        box-shadow: rgba(0, 0, 0, 0.2) 0px 2px 4px, rgba(0, 0, 0, 0.15) 0px 7px 13px -3px, rgba(0, 0, 0, 0.2) 0px -2px 0px inset;
+        font-size: var(--wp--preset--font-size--small);
+        padding: .5rem .8rem;
+
+        & svg {
+            width: 13px;
+            height: 13px;
+        }
+    }
+
+    &.hollow {
+        background-color: transparent;
+        border-color: transparent;
+        color: var(--color-text-body);
+        background-image: none;
+
+        &:hover {
+            background-color: transparent;
+            border-color: transparent;
+            color: var(--color-primary);
+        }
+    }
+
+    &.outline {
+        border: 1px solid color-mix(in srgb, var(--color-text-heading), transparent 75%);
+
+        &:hover {
+            border-color: color-mix(in srgb, var(--color-text-heading), transparent 15%);
+        }
+    }
+
+    &.disable {
+        background-color: #e2e8f0;
+        border-color: #e2e8f0;
+        color: #a0aec0;
+
+        &:hover {
+            cursor: not-allowed;
+            background-color: #e2e8f0;
+            border-color: #e2e8f0;
+            color: #a0aec0;
+        }
+    }
+}
+
+#submit,
+.search-submit {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-primary);
+    color: #ffffff;
+    border: none;
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--color-primary), transparent 70%);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 60%;
+        height: 100%;
+        background: linear-gradient(90deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.25) 50%,
+                transparent 100%);
+        transform: skewX(-20deg);
+        pointer-events: none;
+    }
+
+    &:hover {
+        box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary), transparent 50%);
+        filter: brightness(1.1);
+
+        &::before {
+            animation: btn-shimmer 3.5s ease-in-out forwards;
+        }
+    }
+
+    &.disabled {
+        opacity: .5;
+        color: var(--color-text-muted);
+
+        &:hover {
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+    }
+}
+
+/*
+/*
+ * =========================================================================
+ * CHECKBOXES (SMALL TOGGLE SWITCH DESIGN)
+ * =========================================================================
+ */
+
+input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1.5rem;
+    height: 1.05rem;
+    background-color: var(--border-light);
+    border: none;
+    border-radius: 1rem;
+    position: relative;
+    cursor: pointer;
+    outline: none;
+    flex-shrink: 0;
+    margin: 0;
+    vertical-align: middle;
+    display: inline-block;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+
+    &.squircle {
+        corner-shape: round !important;
+    }
+}
+
+input[type="checkbox"]::after {
+    content: "";
+    position: absolute;
+    top: 0.15rem;
+    left: 0.15rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    background-color: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+input[type="checkbox"]:checked {
+    background-color: var(--color-primary);
+}
+
+input[type="checkbox"]:checked::after {
+    transform: translateX(0.5rem);
+}
+
+
+input[type="checkbox"]:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary), transparent 75%);
+}
+
+input[type="checkbox"]+label {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 0;
+    margin-left: 0.5rem;
+    font-size: var(--wp--preset--font-size--small);
+    line-height: 1.4;
+    cursor: pointer;
+    user-select: none;
+}
+
+
+@keyframes btn-shimmer {
+    0% {
+        left: -100%;
+    }
+
+    40%,
+    100% {
+        left: 160%;
+    }
+}

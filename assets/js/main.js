@@ -1417,9 +1417,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
 
                 const isProperty = trigger.getAttribute('data-is-property') === '1' ||
-                                   trigger.getAttribute('data-is-property') === 'true' ||
-                                   !!trigger.getAttribute('data-property-price') ||
-                                   !!trigger.closest('.property-card, .single-property-article');
+                    trigger.getAttribute('data-is-property') === 'true' ||
+                    !!trigger.getAttribute('data-property-price') ||
+                    !!trigger.closest('.property-card, .single-property-article');
 
                 openLightbox({
                     src: src,
@@ -1491,9 +1491,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
 
                     const isProperty = triggerInFrame.getAttribute('data-is-property') === '1' ||
-                                       triggerInFrame.getAttribute('data-is-property') === 'true' ||
-                                       !!triggerInFrame.getAttribute('data-property-price') ||
-                                       !!triggerInFrame.closest('.property-card, .single-property-article');
+                        triggerInFrame.getAttribute('data-is-property') === 'true' ||
+                        !!triggerInFrame.getAttribute('data-property-price') ||
+                        !!triggerInFrame.closest('.property-card, .single-property-article');
 
                     openLightbox({
                         src: src || theaterImg.currentSrc || theaterImg.src,
@@ -1552,7 +1552,7 @@ document.addEventListener('keydown', function (event) {
 function toggleCustomSearchform() {
     const button = document.querySelector('.search-mobile__button');
     const nav = document.querySelector('.main-navigation');
-    const searchform = document.querySelector('.essentialis-custom-searchform');
+    const searchform = document.querySelector('.stories-custom-searchform');
 
     if (!button || !searchform) return;
 
@@ -1564,7 +1564,7 @@ function toggleCustomSearchform() {
 function closeCustomSearchform() {
     const button = document.querySelector('.search-mobile__button');
     const nav = document.querySelector('.main-navigation');
-    const searchform = document.querySelector('.essentialis-custom-searchform');
+    const searchform = document.querySelector('.stories-custom-searchform');
 
     if (button) button.classList.remove('active');
     if (searchform) searchform.classList.remove('show');

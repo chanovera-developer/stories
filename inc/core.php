@@ -154,13 +154,9 @@ function stories_get_assets() {
 	return array(
 		'css' => array(
 			'main'             => "$assets_path/css/main.css",
-			'loop'             => "$assets_path/css/loop.css",
 			'single'           => "$assets_path/css/single.css",
-			'pagination'       => "$assets_path/css/pagination.css",
-			'posts'            => "$assets_path/css/posts.css",
 			'comments'         => "$assets_path/css/comments.css",
 			'related'          => "$assets_path/css/related.css",
-			'rounded'          => "$assets_path/css/rounded.css",
 			'gallery-homepage' => "$assets_path/css/gallery-homepage.css",
 		),
 		'js'  => array(
@@ -185,24 +181,23 @@ function stories_enqueue_scripts() {
 	// Enqueue main stylesheet.
 	wp_enqueue_style( 'stories-style', get_stylesheet_uri(), array(), stories_get_asset_version( '/style.css' ) );
 
-	// Enqueue theme assets CSS.
-	stories_enqueue_style( 'stories-main', $a['css']['main'] );
+	// Enqueue main stylesheet (with variant support: main00.css, main01.css, etc.).
+	$theme_design = function_exists( 'stories_get_loop_design' ) ? stories_get_loop_design() : 'default';
+	$main_css     = $a['css']['main'];
 
-	// Enqueue loop grid CSS on post lists and singular views (for Timeline and Related Posts cards).
-	if ( is_home() || is_archive() || is_search() || is_front_page() || is_singular() ) {
-		if ( ! is_singular() ) {
-			stories_enqueue_style( 'stories-pagination', $a['css']['pagination'], array( 'stories-main' ) );
-		}
-
-		$loop_design = function_exists( 'stories_get_loop_design' ) ? stories_get_loop_design() : 'default';
-		if ( 'default' !== $loop_design && file_exists( STORIES_DIR . "/assets/css/{$loop_design}.css" ) ) {
-			stories_enqueue_style( "stories-loop-{$loop_design}", "/assets/css/{$loop_design}.css", array( 'stories-main' ) );
-		} elseif ( file_exists( STORIES_DIR . '/assets/css/loop.css' ) ) {
-			stories_enqueue_style( 'stories-loop', $a['css']['loop'], array( 'stories-main' ) );
-		} elseif ( file_exists( STORIES_DIR . '/assets/css/posts.css' ) ) {
-			stories_enqueue_style( 'stories-posts', $a['css']['posts'], array( 'stories-main' ) );
+	if ( 'default' !== $theme_design ) {
+		$suffix = preg_replace( '/^(main|loop)/', '', $theme_design );
+		if ( file_exists( STORIES_DIR . "/assets/css/{$theme_design}.css" ) ) {
+			$main_css = "/assets/css/{$theme_design}.css";
+		} elseif ( ! empty( $suffix ) && file_exists( STORIES_DIR . "/assets/css/main{$suffix}.css" ) ) {
+			$main_css = "/assets/css/main{$suffix}.css";
+		} elseif ( ! empty( $suffix ) && file_exists( STORIES_DIR . "/assets/css/loop{$suffix}.css" ) ) {
+			// Backward compatibility if variant is still named loopXX.css
+			$main_css = "/assets/css/loop{$suffix}.css";
 		}
 	}
+
+	stories_enqueue_style( 'stories-main', $main_css );
 
 	// Enqueue single post view styles on singular views.
 	if ( is_singular() ) {
@@ -211,7 +206,7 @@ function stories_enqueue_scripts() {
 
 	// Enqueue comments CSS on singular pages when comments are open.
 	if ( is_singular() && comments_open() ) {
-		stories_enqueue_style( 'stories-comments', $a['css']['comments'], array( 'stories-main', 'stories-custom-forms' ) );
+		stories_enqueue_style( 'stories-comments', $a['css']['comments'], array( 'stories-main' ) );
 	}
 
 	// Enqueue related posts carousel styles & scripts on single post views.
@@ -220,25 +215,8 @@ function stories_enqueue_scripts() {
 		stories_enqueue_script( 'stories-related-script', $a['js']['related'], array(), true );
 	}
 
-	// Enqueue rounded & squircle styles if enabled.
-	$theme_options  = get_option( 'stories_theme_options', array() );
-	$enable_rounded = isset( $theme_options['enable_rounded'] ) ? ! empty( $theme_options['enable_rounded'] ) : true;
-
-	if ( $enable_rounded ) {
-		stories_enqueue_style( 'stories-rounded', $a['css']['rounded'], array( 'stories-main' ) );
-	}
-
 	// Enqueue assets specifically for Gallery Homepage Template.
 	if ( is_page_template( 'templates/gallery-homepage.php' ) ) {
-		$loop_design = function_exists( 'stories_get_loop_design' ) ? stories_get_loop_design() : 'default';
-		if ( 'default' !== $loop_design && file_exists( STORIES_DIR . "/assets/css/{$loop_design}.css" ) ) {
-			stories_enqueue_style( "stories-loop-{$loop_design}", "/assets/css/{$loop_design}.css", array( 'stories-main' ) );
-		} elseif ( file_exists( STORIES_DIR . '/assets/css/posts.css' ) ) {
-			stories_enqueue_style( 'stories-posts', $a['css']['posts'], array( 'stories-main' ) );
-		} elseif ( file_exists( STORIES_DIR . '/assets/css/loop.css' ) ) {
-			stories_enqueue_style( 'stories-loop', $a['css']['loop'], array( 'stories-main' ) );
-		}
-
 		stories_enqueue_style( 'stories-gallery-homepage-styles', $a['css']['gallery-homepage'], array( 'stories-main' ) );
 		stories_enqueue_script( 'three', $a['js']['three'], array(), true );
 		stories_enqueue_script( 'gsap', $a['js']['gsap'], array(), true );

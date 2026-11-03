@@ -58,7 +58,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						echo $menu_html;
 					}
 					?>
-					<form role="search" method="get" class="essentialis-custom-searchform" id="essentialis-custom-searchform" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+					<form role="search" method="get" class="stories-custom-searchform" id="stories-custom-searchform" action="<?php echo esc_url( home_url( '/' ) ); ?>">
 						<div class="section">
 							<label class="screen-reader-text" for="s"><?php esc_html_e( 'Buscar', 'stories' ); ?></label>
 							<input class="wp-block-search__input" type="text" value="" name="s" id="s" placeholder="<?php esc_html_e( 'Buscar', 'stories' ); ?>">
@@ -66,7 +66,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 								<button type="submit" id="searchsubmit" value="Search" aria-label="Activate the search">
 									<?php echo stories_get_icon( 'search' ); ?>
 								</button>
-								<button type="button" class="close-mobile-searchform" onclick="closeCustomSearchform()" aria-label="Close mobile search" style="background: transparent; border: none; padding: 0; cursor: pointer;"></button>
 							</div>
 						</div>
 					</form>

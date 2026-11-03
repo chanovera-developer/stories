@@ -281,19 +281,6 @@ function stories_settings_init() {
 	);
 
 	add_settings_field(
-		'enable_rounded',
-		__( 'Cargar rounded.css', 'stories' ),
-		'stories_render_toggle_field',
-		'stories_options',
-		'stories_appearance_section',
-		array(
-			'id'          => 'enable_rounded',
-			'default'     => 1,
-			'description' => __( 'Activa o desactiva la carga de la hoja de estilos rounded.css (bordes redondeados y soporte de squircle para Chromium).', 'stories' ),
-		)
-	);
-
-	add_settings_field(
 		'color_scheme',
 		__( 'Esquema y Paleta de Color', 'stories' ),
 		'stories_render_color_scheme_field',
@@ -368,7 +355,7 @@ function stories_settings_init() {
 
 	add_settings_field(
 		'loop_design',
-		__( 'Diseño del Loop (Tarjetas de Posts)', 'stories' ),
+		__( 'Variante del Tema / Diseño (main*.css)', 'stories' ),
 		'stories_render_loop_design_field',
 		'stories_options',
 		'stories_appearance_section'
@@ -503,7 +490,7 @@ function stories_sanitize_theme_options( $input ) {
 	$sanitized = array();
 
 	// Checkbox toggles
-	$toggle_keys = array( 'gtm_enable', 'disable_emojis', 'disable_block_styles', 'clean_meta_tags', 'disable_oembed', 'enable_is_chromium', 'enable_rounded', 'enable_multilingual' );
+	$toggle_keys = array( 'gtm_enable', 'disable_emojis', 'disable_block_styles', 'clean_meta_tags', 'disable_oembed', 'enable_is_chromium', 'enable_multilingual' );
 	foreach ( $toggle_keys as $key ) {
 		$sanitized[ $key ] = ! empty( $input[ $key ] ) ? 1 : 0;
 	}
@@ -655,12 +642,12 @@ function stories_render_color_picker_field( $args ) {
 }
 
 /**
- * Render field for Loop Design selection.
+ * Render field for Theme / Loop Design selection.
  */
 function stories_render_loop_design_field() {
 	$options       = get_option( 'stories_theme_options', array() );
 	$current_value = isset( $options['loop_design'] ) ? $options['loop_design'] : 'default';
-	$choices       = function_exists( 'stories_get_available_loop_designs' ) ? stories_get_available_loop_designs() : array( 'default' => __( 'Por defecto (template-parts/)', 'stories' ) );
+	$choices       = function_exists( 'stories_get_available_loop_designs' ) ? stories_get_available_loop_designs() : array( 'default' => __( 'Por defecto (main.css / template-parts/)', 'stories' ) );
 	?>
 	<select name="stories_theme_options[loop_design]" id="stories_loop_design" class="stories-select-field">
 		<?php foreach ( $choices as $val => $label ) : ?>
@@ -670,7 +657,7 @@ function stories_render_loop_design_field() {
 		<?php endforeach; ?>
 	</select>
 	<p class="description">
-		<?php esc_html_e( 'Selecciona el tema/plantilla para los posts en el loop. Puedes crear nuevas carpetas dentro de template-parts/ (ej: loop00, loop01, loop-minimal) y aparecerán automáticamente en esta lista.', 'stories' ); ?>
+		<?php esc_html_e( 'Selecciona la variante del tema. Carga automáticamente mainXX.css (o loopXX.css como fallback) y lo sincroniza con las plantillas en template-parts/loopXX/ o template-parts/mainXX/.', 'stories' ); ?>
 	</p>
 	<?php
 }

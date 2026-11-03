@@ -420,7 +420,6 @@ function stories_async_non_critical_styles( $html, $handle, $href, $media ) {
 	$async_handles = array(
 		'stories-related-styles',
 		'stories-comments',
-		'stories-rounded',
 	);
 
 	if ( in_array( $handle, $async_handles, true ) ) {
@@ -913,7 +912,7 @@ add_action( 'edit_post', 'stories_clear_link_metadata_cache' );
  * @return string Modified block content with category SVG icon.
  */
 function stories_add_icon_to_categories_block( $block_content, $block ) {
-	if ( empty( $block_content ) || false !== strpos( $block_content, 'category-icon-wrap' ) ) {
+	if ( empty( $block_content ) || false !== strpos( $block_content, 'icon-wrap' ) ) {
 		return $block_content;
 	}
 
@@ -922,7 +921,7 @@ function stories_add_icon_to_categories_block( $block_content, $block ) {
 		return $block_content;
 	}
 
-	$wrapped_svg = '<span class="category-icon-wrap">' . $svg . '</span>';
+	$wrapped_svg = '<span class="icon-wrap">' . $svg . '</span>';
 	return preg_replace( '/(<a\b[^>]*>)/i', '$1' . $wrapped_svg, $block_content );
 }
 add_filter( 'render_block_core/categories', 'stories_add_icon_to_categories_block', 10, 2 );
@@ -934,7 +933,7 @@ add_filter( 'render_block_core/categories', 'stories_add_icon_to_categories_bloc
  * @return string Modified HTML with category SVG icon.
  */
 function stories_add_icon_to_classic_categories_widget( $output ) {
-	if ( empty( $output ) || false !== strpos( $output, 'category-icon-wrap' ) ) {
+	if ( empty( $output ) || false !== strpos( $output, 'icon-wrap' ) ) {
 		return $output;
 	}
 
@@ -943,7 +942,7 @@ function stories_add_icon_to_classic_categories_widget( $output ) {
 		return $output;
 	}
 
-	$wrapped_svg = '<span class="category-icon-wrap">' . $svg . '</span>';
+	$wrapped_svg = '<span class="icon-wrap">' . $svg . '</span>';
 	return preg_replace( '/(<a\b[^>]*>)/i', '$1' . $wrapped_svg, $output );
 }
 add_filter( 'wp_list_categories', 'stories_add_icon_to_classic_categories_widget', 10, 1 );

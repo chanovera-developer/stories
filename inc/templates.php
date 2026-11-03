@@ -743,42 +743,69 @@ endif;
 
 if ( ! function_exists( 'stories_get_available_loop_designs' ) ) :
 	/**
-	 * Dynamically scan template-parts/ directory for available loop folders.
+	 * Dynamically scan template-parts/ and assets/css/ for available theme/loop variants.
 	 *
-	 * Scans for folders matching 'loop*', 'theme*', or 'layout*'.
+	 * Scans for folders matching 'loop*', 'main*', or 'theme*' in template-parts/
+	 * and files matching 'main*.css' or 'loop*.css' in assets/css/.
 	 *
-	 * @return array Array of loop slug => human-readable label.
+	 * @return array Array of variant slug => human-readable label.
 	 */
 	function stories_get_available_loop_designs() {
 		$designs = array(
-			'default' => __( 'Por defecto (template-parts/)', 'stories' ),
+			'default' => __( 'Por defecto (main.css / template-parts/)', 'stories' ),
 		);
 
+		$variants = array();
+
+		// 1. Scan template-parts/ directory
 		$template_parts_dir = STORIES_DIR . '/template-parts';
 		if ( is_dir( $template_parts_dir ) ) {
 			$items = scandir( $template_parts_dir );
 			if ( false !== $items ) {
 				foreach ( $items as $item ) {
 					if ( '.' !== $item && '..' !== $item && is_dir( $template_parts_dir . '/' . $item ) ) {
-						if ( 0 === strpos( $item, 'loop' ) || 0 === strpos( $item, 'theme' ) || 0 === strpos( $item, 'layout' ) ) {
-							$designs[ $item ] = sprintf( __( 'Diseño: %s', 'stories' ), ucfirst( $item ) );
+						if ( 0 === strpos( $item, 'loop' ) || 0 === strpos( $item, 'main' ) || 0 === strpos( $item, 'theme' ) ) {
+							$suffix = preg_replace( '/^(main|loop|theme)/', '', $item );
+							$key    = ! empty( $suffix ) ? 'main' . $suffix : $item;
+							$variants[ $key ] = ! empty( $suffix )
+								? sprintf( __( 'Variante %s (main%s.css / %s)', 'stories' ), $suffix, $suffix, $item )
+								: sprintf( __( 'Diseño: %s', 'stories' ), ucfirst( $item ) );
 						}
 					}
 				}
 			}
 		}
 
-		return $designs;
+		// 2. Scan assets/css/ for main*.css or loop*.css
+		$css_dir = STORIES_DIR . '/assets/css';
+		if ( is_dir( $css_dir ) ) {
+			$css_files = scandir( $css_dir );
+			if ( false !== $css_files ) {
+				foreach ( $css_files as $file ) {
+					if ( preg_match( '/^(main|loop)([0-9a-zA-Z_-]+)\.css$/', $file, $matches ) ) {
+						$suffix = $matches[2];
+						$key    = 'main' . $suffix;
+						if ( ! isset( $variants[ $key ] ) ) {
+							$variants[ $key ] = sprintf( __( 'Variante %s (main%s.css)', 'stories' ), $suffix, $suffix );
+						}
+					}
+				}
+			}
+		}
+
+		ksort( $variants );
+		return array_merge( $designs, $variants );
 	}
 endif;
 
 if ( ! function_exists( 'stories_loop_template_part' ) ) :
 	/**
-	 * Render a loop template part according to the active loop design.
+	 * Render a loop template part according to the active theme/loop design.
 	 *
-	 * Searches first in template-parts/{loop_design}/{slug}-{format}.php,
-	 * then template-parts/{loop_design}/{slug}.php,
+	 * Searches first in template-parts/{candidate_dir}/{slug}-{format}.php,
+	 * then template-parts/{candidate_dir}/{slug}.php,
 	 * and falls back to template-parts/{slug}-{format}.php or template-parts/{slug}.php.
+	 * Automatically links mainXX designs with template-parts/loopXX/ and template-parts/mainXX/.
 	 *
 	 * @param string|null $format Post format or sub-slug (e.g. 'audio', 'video', 'search', 'none').
 	 * @param string      $slug   Base slug (default 'content').
@@ -787,16 +814,25 @@ if ( ! function_exists( 'stories_loop_template_part' ) ) :
 		$loop_design = stories_get_loop_design();
 
 		if ( 'default' !== $loop_design ) {
-			// 1. Try specific format inside active loop directory: template-parts/{loop_design}/{slug}-{format}.php
-			if ( ! empty( $format ) && locate_template( "template-parts/{$loop_design}/{$slug}-{$format}.php" ) ) {
-				get_template_part( "template-parts/{$loop_design}/{$slug}", $format );
-				return;
+			$candidate_dirs = array( $loop_design );
+			$suffix         = preg_replace( '/^(main|loop)/', '', $loop_design );
+			if ( ! empty( $suffix ) ) {
+				$candidate_dirs[] = 'loop' . $suffix;
+				$candidate_dirs[] = 'main' . $suffix;
 			}
 
-			// 2. Try generic content inside active loop directory: template-parts/{loop_design}/{slug}.php
-			if ( locate_template( "template-parts/{$loop_design}/{$slug}.php" ) ) {
-				get_template_part( "template-parts/{$loop_design}/{$slug}" );
-				return;
+			foreach ( array_unique( $candidate_dirs ) as $dir ) {
+				// 1. Specific format inside active directory: template-parts/{dir}/{slug}-{format}.php
+				if ( ! empty( $format ) && locate_template( "template-parts/{$dir}/{$slug}-{$format}.php" ) ) {
+					get_template_part( "template-parts/{$dir}/{$slug}", $format );
+					return;
+				}
+
+				// 2. Generic content inside active directory: template-parts/{dir}/{slug}.php
+				if ( locate_template( "template-parts/{$dir}/{$slug}.php" ) ) {
+					get_template_part( "template-parts/{$dir}/{$slug}" );
+					return;
+				}
 			}
 		}
 
