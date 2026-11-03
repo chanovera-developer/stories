@@ -582,6 +582,96 @@ function stories_enqueue_color_scheme_css() {
 add_action( 'wp_enqueue_scripts', 'stories_enqueue_color_scheme_css', 20 );
 
 /**
+ * Return block editor table styling matching the frontend theme design.
+ *
+ * @return string CSS rules for the block editor.
+ */
+function stories_get_table_editor_styles() {
+	return '
+/* Gutenberg Editor Table Reset & Styling */
+.editor-styles-wrapper .wp-block-table {
+	width: 100%;
+	margin-block: 2rem;
+	overflow-x: auto;
+}
+.editor-styles-wrapper .wp-block-table table {
+	width: 100%;
+	border-collapse: separate !important;
+	border-spacing: 0 !important;
+	text-align: start;
+	font-size: 0.95rem;
+	line-height: 1.6;
+	color: var(--color-text-body, #2d3748);
+	background-color: var(--bg-card, #ffffff) !important;
+	border: 1px solid color-mix(in srgb, var(--border-light, #e1e8ed) 60%, transparent) !important;
+	border-radius: var(--card-border-radius, 1rem) !important;
+	box-shadow: var(--shadow-card);
+	overflow: hidden;
+}
+.is-chromium .editor-styles-wrapper .wp-block-table table {
+	corner-shape: squircle;
+}
+/* Eliminamos bordes solidos/verticales de WP Core */
+.editor-styles-wrapper .wp-block-table th,
+.editor-styles-wrapper .wp-block-table td {
+	border: none !important;
+	border-top: none !important;
+	border-left: none !important;
+	border-right: none !important;
+	border-bottom: 1px solid color-mix(in srgb, var(--border-light, #e1e8ed) 50%, transparent) !important;
+	padding: 1rem 1.25rem !important;
+	text-align: inherit;
+	vertical-align: middle;
+}
+.editor-styles-wrapper .wp-block-table thead th,
+.editor-styles-wrapper .wp-block-table th {
+	background-color: color-mix(in srgb, var(--color-primary, #0079ff) 12%, var(--bg-card, #ffffff)) !important;
+	color: var(--color-text-heading, #404554) !important;
+	font-family: var(--font-headings, inherit);
+	font-size: 0.85rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	border-bottom: 2px solid color-mix(in srgb, var(--color-primary, #0079ff) 25%, var(--border-light, #e1e8ed)) !important;
+}
+/* Fondos alternados por defecto */
+.editor-styles-wrapper .wp-block-table tbody tr:nth-child(odd) {
+	background-color: color-mix(in srgb, var(--color-primary, #0079ff) 4%, var(--bg-card, #ffffff)) !important;
+}
+.editor-styles-wrapper .wp-block-table tbody tr:nth-child(even) {
+	background-color: var(--bg-card, #ffffff) !important;
+}
+.editor-styles-wrapper .wp-block-table tbody tr:hover {
+	background-color: color-mix(in srgb, var(--color-primary, #0079ff) 11%, var(--bg-card, #ffffff)) !important;
+}
+.editor-styles-wrapper .wp-block-table tbody tr:last-child td,
+.editor-styles-wrapper .wp-block-table tbody tr:last-child th {
+	border-bottom: none !important;
+}
+.editor-styles-wrapper .wp-block-table tfoot td,
+.editor-styles-wrapper .wp-block-table tfoot th {
+	background-color: color-mix(in srgb, var(--color-primary, #0079ff) 8%, var(--bg-card, #ffffff)) !important;
+	font-weight: 700;
+	color: var(--color-text-heading, #404554) !important;
+	border-top: 2px solid color-mix(in srgb, var(--color-primary, #0079ff) 20%, var(--border-light, #e1e8ed)) !important;
+	border-bottom: none !important;
+	padding: 0.85rem 1.25rem !important;
+}
+.editor-styles-wrapper .wp-block-table figcaption {
+	margin-top: 0.75rem;
+	font-size: 0.85rem;
+	color: var(--color-text-muted, #718096);
+	text-align: center;
+	font-style: italic;
+	line-height: 1.4;
+}
+.editor-styles-wrapper .wp-block-table.has-fixed-layout table {
+	table-layout: fixed;
+}
+';
+}
+
+/**
  * Enqueue active color scheme CSS variables and table styles inside the block editor canvas.
  */
 function stories_enqueue_block_editor_colors() {
@@ -595,6 +685,9 @@ function stories_enqueue_block_editor_colors() {
 		$css .= "\t{$var}: {$value};\n";
 	}
 	$css .= "}\n";
+
+	// Append table block styling so Gutenberg displays tables identically to the live site.
+	$css .= stories_get_table_editor_styles();
 
 	wp_add_inline_style( 'wp-block-editor', $css );
 }
