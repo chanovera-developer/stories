@@ -174,7 +174,7 @@ Para excluir un CPT del comportamiento genérico (porque tiene su propio templat
 1. Clona o descarga este repositorio dentro del directorio de temas de tu instalación de WordPress:
    ```bash
    cd wp-content/themes/
-   git clone https://github.com/chanovera-dev/stories.git
+   git clone https://github.com/chanovera-developer/stories.git
    ```
 2. Accede al panel de administración de WordPress: **Apariencia** → **Temas**.
 3. Busca **Stories** y haz clic en **Activar**.
