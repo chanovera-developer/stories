@@ -1453,6 +1453,8 @@ article.type-page {
                 justify-content: center;
                 align-items: center;
                 width: 100%;
+                border-radius: var(--card-border-radius);
+                corner-shape: squircle;
                 overflow: hidden;
 
                 & .theater-image {
@@ -1479,6 +1481,8 @@ article.type-page {
                 display: flex;
                 flex-direction: column;
                 box-shadow: var(--shadow-card);
+                border-radius: var(--card-border-radius);
+                corner-shape: squircle;
 
                 & .theater-header {
                     display: flex;
@@ -1521,6 +1525,8 @@ article.type-page {
                         font-size: 0.75rem;
                         font-weight: 600;
                         color: var(--color-text-body, #4a5568);
+                        border-radius: var(--minibadge-border-radius);
+                        corner-shape: squircle;
 
                         & svg {
                             color: var(--color-primary-accent, #47b23c);
@@ -1541,6 +1547,8 @@ article.type-page {
                         font-size: 0.75rem;
                         font-weight: 700;
                         cursor: pointer;
+                        border-radius: var(--minibadge-border-radius);
+                        corner-shape: squircle;
                         transition: background-color var(--transition-normal), transform var(--transition-normal);
 
                         &:hover {

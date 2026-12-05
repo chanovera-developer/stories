@@ -284,7 +284,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: #cbae63;
+    background-color: var(--header-background);
     box-shadow: var(--toggle-shadow-inset);
     transition: .4s;
     border-radius: 34px;
