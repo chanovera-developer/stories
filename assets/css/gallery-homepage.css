@@ -4,7 +4,7 @@
 
 :root {
     --row-height: 250px;
-    --toggle-shadow-inset: inset 0 0 4px rgba(101, 87, 49, 0.3);
+    --toggle-shadow-inset: inset 0 0 8px rgba(101, 87, 49, 0.25);
     --toggle-shadow: 0 0 4px rgba(101, 87, 49, 0.3);
     --wp--preset--shadow--post-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     --wp--preset--shadow--post-shadow-hover: 0 10px 30px rgba(0, 0, 0, 0.15);
@@ -267,54 +267,66 @@
 .toggle-switch {
     position: relative;
     display: inline-block;
-    width: 48px;
-    height: 26px;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+    cursor: pointer;
+    vertical-align: middle;
 }
 
-.toggle-switch input {
+.toggle-switch input[type="checkbox"] {
+    position: absolute;
     opacity: 0;
     width: 0;
     height: 0;
+    margin: 0;
+    pointer-events: none;
+    appearance: none;
 }
 
-.slider {
+.toggle-switch .slider {
     position: absolute;
     cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     background-color: var(--header-background);
+    border: 1px solid color-mix(in srgb, var(--header-background), var(--color-primary) 10%);
+    border-radius: 24px;
     box-shadow: var(--toggle-shadow-inset);
-    transition: .4s;
-    border-radius: 34px;
+    transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease;
 }
 
-.slider:before {
+.toggle-switch .slider:before {
     position: absolute;
     content: "";
     height: 18px;
-    width: 18px;
-    left: 4px;
-    bottom: 4px;
+    width: 28px;
+    left: 1px;
+    bottom: 2px;
     background-color: white;
+    border-radius: 999px;
     box-shadow: var(--toggle-shadow);
-    transition: .4s;
-    border-radius: 50%;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), width 0.15s ease;
 }
 
-input:checked+.slider {
+.toggle-switch input[type="checkbox"]:checked + .slider {
     background-color: var(--color-primary);
-    box-shadow: var(--toggle-shadow-inset);
+    border-color: var(--color-primary);
 }
 
-input:focus+.slider {
-    box-shadow: 0 0 1px var(--color-primary, #f59e0b);
-    box-shadow: var(--toggle-shadow-inset);
+.toggle-switch input[type="checkbox"]:checked + .slider:before {
+    transform: translateX(12px);
 }
 
-input:checked+.slider:before {
-    transform: translateX(22px);
+.toggle-switch:active .slider:before {
+    width: 27px;
+}
+
+.toggle-switch:active input[type="checkbox"]:checked + .slider:before {
+    transform: translateX(13px);
+}
+
+.toggle-switch input[type="checkbox"]:focus-visible + .slider {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary), transparent 60%);
 }
 
 /* ==========================================================================
