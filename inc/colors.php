@@ -264,6 +264,9 @@ function stories_get_color_schemes() {
  */
 function stories_get_active_color_scheme() {
 	$options = get_option( 'stories_theme_options', array() );
+	if ( ! is_array( $options ) ) {
+		$options = array();
+	}
 	if ( ! empty( $options['color_scheme'] ) ) {
 		$scheme = sanitize_key( $options['color_scheme'] );
 	} else {
@@ -338,6 +341,113 @@ function stories_get_default_color_vars() {
 }
 
 /**
+ * Mix a hexadecimal color with white.
+ *
+ * @param string $color      Color to mix.
+ * @param int    $percentage Percentage of the input color to use.
+ * @return string|null Mixed hexadecimal color or null for invalid input.
+ */
+function stories_mix_color_with_white( $color, $percentage ) {
+	$color = sanitize_hex_color( $color );
+	if ( ! $color ) {
+		return null;
+	}
+
+	if ( 4 === strlen( $color ) ) {
+		$color = '#' . $color[1] . $color[1] . $color[2] . $color[2] . $color[3] . $color[3];
+	}
+
+	$percentage = max( 0, min( 100, (int) $percentage ) ) / 100;
+	$channels   = array(
+		hexdec( substr( $color, 1, 2 ) ),
+		hexdec( substr( $color, 3, 2 ) ),
+		hexdec( substr( $color, 5, 2 ) ),
+	);
+
+	foreach ( $channels as &$channel ) {
+		$channel = (int) round( ( $channel * $percentage ) + ( 255 * ( 1 - $percentage ) ) );
+	}
+	unset( $channel );
+
+	return sprintf( '#%02x%02x%02x', $channels[0], $channels[1], $channels[2] );
+}
+
+/**
+ * Get editable hexadecimal color variables for a color scheme.
+ *
+ * @param string $scheme_key           Color scheme slug.
+ * @param bool   $include_customizations Whether to include saved color overrides.
+ * @return array Associative array of CSS variable => hexadecimal color.
+ */
+function stories_get_editable_color_scheme_vars( $scheme_key, $include_customizations = true ) {
+	$css_vars = stories_get_default_color_vars();
+	$schemes  = stories_get_color_schemes();
+	$options  = get_option( 'stories_theme_options', array() );
+	if ( ! is_array( $options ) ) {
+		$options = array();
+	}
+
+	if ( isset( $schemes[ $scheme_key ]['vars'] ) && is_array( $schemes[ $scheme_key ]['vars'] ) ) {
+		$css_vars = array_merge( $css_vars, $schemes[ $scheme_key ]['vars'] );
+	}
+
+	if ( 'custom' === $scheme_key ) {
+		$custom_color_map = array(
+			'custom_color_primary' => '--color-primary',
+			'custom_color_accent'  => '--color-primary-accent',
+			'custom_bg_body'       => '--bg-body',
+			'custom_header_bg'     => '--header-background',
+			'custom_footer_bg'     => '--footer-background',
+		);
+
+		foreach ( $custom_color_map as $option_key => $css_var ) {
+			if ( ! empty( $options[ $option_key ] ) && is_string( $options[ $option_key ] ) ) {
+				$color = sanitize_hex_color( $options[ $option_key ] );
+				if ( $color ) {
+					$css_vars[ $css_var ] = $color;
+					if ( 'custom_color_primary' === $option_key ) {
+						$css_vars['--color-primary-hover']        = $color;
+						$css_vars['--color-primary-accent-light'] = $color;
+						$css_vars['--color-primary-light']        = stories_mix_color_with_white( $color, 15 );
+					} elseif ( 'custom_color_accent' === $option_key ) {
+						$css_vars['--accent-background-1'] = $color;
+						$css_vars['--accent-background-2'] = stories_mix_color_with_white( $color, 60 );
+					}
+				}
+			}
+		}
+	}
+
+	$editable_vars = array();
+	foreach ( $css_vars as $css_var => $value ) {
+		if ( is_string( $value ) && sanitize_hex_color( $value ) ) {
+			$editable_vars[ $css_var ] = sanitize_hex_color( $value );
+		}
+	}
+
+	if ( $include_customizations ) {
+		$customizations = isset( $options['color_scheme_customizations'] ) && is_array( $options['color_scheme_customizations'] )
+			? $options['color_scheme_customizations']
+			: array();
+		$scheme_customizations = isset( $customizations[ $scheme_key ] ) && is_array( $customizations[ $scheme_key ] )
+			? $customizations[ $scheme_key ]
+			: array();
+		if ( ! empty( $scheme_customizations ) ) {
+			foreach ( $scheme_customizations as $css_var => $value ) {
+				if ( isset( $editable_vars[ $css_var ] ) && is_string( $value ) ) {
+					$color = sanitize_hex_color( $value );
+					if ( $color ) {
+						$editable_vars[ $css_var ] = $color;
+					}
+				}
+			}
+		}
+	}
+
+	return $editable_vars;
+}
+
+/**
  * Retrieve the resolved associative array of CSS variables for the active color scheme.
  *
  * @return array Associative array of CSS variable => value.
@@ -346,36 +456,70 @@ function stories_get_active_color_scheme_vars() {
 	$scheme_key = stories_get_active_color_scheme();
 	$schemes    = stories_get_color_schemes();
 	$options    = get_option( 'stories_theme_options', array() );
+	if ( ! is_array( $options ) ) {
+		$options = array();
+	}
 
 	// Start with complete base defaults (neutrals, texts, surfaces, badges).
 	$css_vars = stories_get_default_color_vars();
 
 	if ( 'custom' === $scheme_key ) {
-		if ( ! empty( $options['custom_color_primary'] ) ) {
+		if ( ! empty( $options['custom_color_primary'] ) && is_string( $options['custom_color_primary'] ) ) {
 			$primary                                  = sanitize_hex_color( $options['custom_color_primary'] );
-			$css_vars['--color-primary']              = $primary;
-			$css_vars['--color-primary-hover']        = $primary;
-			$css_vars['--color-primary-light']        = 'color-mix(in srgb, ' . $primary . ' 15%, #ffffff)';
-			$css_vars['--color-primary-accent-light'] = $primary;
+			if ( $primary ) {
+				$css_vars['--color-primary']              = $primary;
+				$css_vars['--color-primary-hover']        = $primary;
+				$css_vars['--color-primary-light']        = 'color-mix(in srgb, ' . $primary . ' 15%, #ffffff)';
+				$css_vars['--color-primary-accent-light'] = $primary;
+			}
 		}
-		if ( ! empty( $options['custom_color_accent'] ) ) {
+		if ( ! empty( $options['custom_color_accent'] ) && is_string( $options['custom_color_accent'] ) ) {
 			$accent                             = sanitize_hex_color( $options['custom_color_accent'] );
-			$css_vars['--color-primary-accent'] = $accent;
-			$css_vars['--accent-background-1']  = $accent;
-			$css_vars['--accent-background-2']  = 'color-mix(in srgb, ' . $accent . ' 60%, #ffffff)';
+			if ( $accent ) {
+				$css_vars['--color-primary-accent'] = $accent;
+				$css_vars['--accent-background-1']  = $accent;
+				$css_vars['--accent-background-2']  = 'color-mix(in srgb, ' . $accent . ' 60%, #ffffff)';
+			}
 		}
-		if ( ! empty( $options['custom_bg_body'] ) ) {
-			$css_vars['--bg-body'] = sanitize_hex_color( $options['custom_bg_body'] );
+		if ( ! empty( $options['custom_bg_body'] ) && is_string( $options['custom_bg_body'] ) ) {
+			$color = sanitize_hex_color( $options['custom_bg_body'] );
+			if ( $color ) {
+				$css_vars['--bg-body'] = $color;
+			}
 		}
-		if ( ! empty( $options['custom_header_bg'] ) ) {
-			$css_vars['--header-background'] = sanitize_hex_color( $options['custom_header_bg'] );
+		if ( ! empty( $options['custom_header_bg'] ) && is_string( $options['custom_header_bg'] ) ) {
+			$color = sanitize_hex_color( $options['custom_header_bg'] );
+			if ( $color ) {
+				$css_vars['--header-background'] = $color;
+			}
 		}
-		if ( ! empty( $options['custom_footer_bg'] ) ) {
-			$css_vars['--footer-background'] = sanitize_hex_color( $options['custom_footer_bg'] );
+		if ( ! empty( $options['custom_footer_bg'] ) && is_string( $options['custom_footer_bg'] ) ) {
+			$color = sanitize_hex_color( $options['custom_footer_bg'] );
+			if ( $color ) {
+				$css_vars['--footer-background'] = $color;
+			}
 		}
 	} elseif ( isset( $schemes[ $scheme_key ] ) && ! empty( $schemes[ $scheme_key ]['vars'] ) ) {
 		// Merge scheme specific vars over the base defaults.
 		$css_vars = array_merge( $css_vars, $schemes[ $scheme_key ]['vars'] );
+	}
+
+	$customizations = isset( $options['color_scheme_customizations'] ) && is_array( $options['color_scheme_customizations'] )
+		? $options['color_scheme_customizations']
+		: array();
+	$scheme_customizations = isset( $customizations[ $scheme_key ] ) && is_array( $customizations[ $scheme_key ] )
+		? $customizations[ $scheme_key ]
+		: array();
+	if ( ! empty( $scheme_customizations ) ) {
+		$editable_vars = stories_get_editable_color_scheme_vars( $scheme_key );
+		foreach ( $scheme_customizations as $css_var => $value ) {
+			if ( isset( $editable_vars[ $css_var ] ) && is_string( $value ) ) {
+				$color = sanitize_hex_color( $value );
+				if ( $color ) {
+					$css_vars[ $css_var ] = $color;
+				}
+			}
+		}
 	}
 
 	// Loop gap.

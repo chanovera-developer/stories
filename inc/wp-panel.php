@@ -52,7 +52,7 @@ function stories_admin_options_scripts( $hook ) {
 	wp_add_inline_script(
 		'wp-color-picker',
 		'jQuery(document).ready(function($){
-			$(".stories-color-picker").wpColorPicker();
+			$(".stories-custom-color-row .stories-color-picker").wpColorPicker();
 
 			function toggleCustomColors() {
 				var selected = $("input[name=\"stories_theme_options[color_scheme]\"]:checked").val() || $("#stories_color_scheme_select").val();
@@ -70,6 +70,61 @@ function stories_admin_options_scripts( $hook ) {
 			});
 
 			toggleCustomColors();
+
+			$(document).on("click", ".stories-edit-scheme-btn", function(e) {
+				e.preventDefault();
+				e.stopPropagation();
+				var dialogId = $(this).attr("aria-controls");
+				var dialog = document.getElementById(dialogId);
+				if (dialog && typeof dialog.showModal === "function") {
+					dialog.showModal();
+					$(dialog).find(".stories-color-picker").each(function() {
+						var colorInput = $(this);
+						if (!colorInput.hasClass("wp-color-picker")) {
+							colorInput.wpColorPicker({
+								change: function(event, ui) {
+									colorInput.val(ui.color.toString());
+									markColorAsCustomized(colorInput);
+								}
+							});
+						}
+					});
+				}
+			});
+
+			$(document).on("click", ".stories-color-dialog-close", function() {
+				var dialog = $(this).closest(".stories-color-dialog")[0];
+				if (dialog && dialog.open) {
+					dialog.close();
+				}
+			});
+
+			$(".stories-color-dialog").on("click", function(e) {
+				if (e.target === this) {
+					this.close();
+				}
+			});
+
+			function markColorAsCustomized(colorInput) {
+				colorInput.attr("name", colorInput.data("option-name"));
+				colorInput.closest(".stories-color-edit-controls").find(".stories-color-reset-state").removeAttr("name");
+			}
+
+			$(document).on("input change", ".stories-color-edit-item .stories-color-picker", function() {
+				markColorAsCustomized($(this));
+			});
+
+			$(document).on("click", ".stories-reset-color-btn", function() {
+				var button = $(this);
+				var controls = button.closest(".stories-color-edit-controls");
+				var colorInput = controls.find(".stories-color-picker");
+				var resetState = controls.find(".stories-color-reset-state");
+				var defaultColor = colorInput.data("default-color");
+
+				colorInput.wpColorPicker("color", defaultColor);
+				colorInput.removeAttr("name");
+				resetState.attr("name", resetState.data("reset-name")).val("1");
+			});
 
 			// Font select live specimen update
 			$(document).on("change", ".stories-font-select", function() {
@@ -511,9 +566,60 @@ function stories_sanitize_theme_options( $input ) {
 	// Custom Colors
 	$color_keys = array( 'custom_color_primary', 'custom_color_accent', 'custom_bg_body', 'custom_header_bg', 'custom_footer_bg' );
 	foreach ( $color_keys as $color_key ) {
-		if ( ! empty( $input[ $color_key ] ) ) {
+		if ( ! empty( $input[ $color_key ] ) && is_string( $input[ $color_key ] ) ) {
 			$sanitized[ $color_key ] = sanitize_hex_color( $input[ $color_key ] );
 		}
+	}
+
+	$stored_options = get_option( 'stories_theme_options', array() );
+	if ( ! is_array( $stored_options ) ) {
+		$stored_options = array();
+	}
+	$stored_customizations = isset( $stored_options['color_scheme_customizations'] ) && is_array( $stored_options['color_scheme_customizations'] )
+		? $stored_options['color_scheme_customizations']
+		: array();
+	$input_customizations = isset( $input['color_scheme_customizations'] ) && is_array( $input['color_scheme_customizations'] )
+		? $input['color_scheme_customizations']
+		: array();
+	$input_resets = isset( $input['color_scheme_customization_resets'] ) && is_array( $input['color_scheme_customization_resets'] )
+		? $input['color_scheme_customization_resets']
+		: array();
+	$color_customizations = array();
+	foreach ( $available_schemes as $scheme_key ) {
+		$editable_vars = stories_get_editable_color_scheme_vars( $scheme_key );
+		$stored_scheme_customizations = isset( $stored_customizations[ $scheme_key ] ) && is_array( $stored_customizations[ $scheme_key ] )
+			? $stored_customizations[ $scheme_key ]
+			: array();
+		$input_scheme_customizations = isset( $input_customizations[ $scheme_key ] ) && is_array( $input_customizations[ $scheme_key ] )
+			? $input_customizations[ $scheme_key ]
+			: array();
+		$input_scheme_resets = isset( $input_resets[ $scheme_key ] ) && is_array( $input_resets[ $scheme_key ] )
+			? $input_resets[ $scheme_key ]
+			: array();
+		foreach ( $editable_vars as $css_var => $default_color ) {
+			if ( ! empty( $input_scheme_resets[ $css_var ] ) ) {
+				continue;
+			}
+
+			$stored_color = isset( $stored_scheme_customizations[ $css_var ] )
+				? $stored_scheme_customizations[ $css_var ]
+				: null;
+			$input_color  = isset( $input_scheme_customizations[ $css_var ] )
+				? $input_scheme_customizations[ $css_var ]
+				: null;
+
+			$color = is_string( $input_color ) ? sanitize_hex_color( $input_color ) : null;
+			if ( ! $color && is_string( $stored_color ) ) {
+				$color = sanitize_hex_color( $stored_color );
+			}
+
+			if ( $color ) {
+				$color_customizations[ $scheme_key ][ $css_var ] = $color;
+			}
+		}
+	}
+	if ( ! empty( $color_customizations ) ) {
+		$sanitized['color_scheme_customizations'] = $color_customizations;
 	}
 
 	// Loop design
@@ -596,26 +702,139 @@ function stories_sanitize_theme_options( $input ) {
  */
 function stories_render_color_scheme_field() {
 	$options       = get_option( 'stories_theme_options', array() );
+	if ( ! is_array( $options ) ) {
+		$options = array();
+	}
 	$current_value = isset( $options['color_scheme'] ) ? $options['color_scheme'] : 'evergreen';
 	$schemes       = function_exists( 'stories_get_color_schemes' ) ? stories_get_color_schemes() : array();
+	$customizations = isset( $options['color_scheme_customizations'] ) && is_array( $options['color_scheme_customizations'] )
+		? $options['color_scheme_customizations']
+		: array();
+	$color_labels  = array(
+		'--color-primary'              => __( 'Color primario', 'stories' ),
+		'--color-primary-hover'        => __( 'Color primario al pasar el cursor', 'stories' ),
+		'--color-primary-light'        => __( 'Color primario claro', 'stories' ),
+		'--color-primary-accent'       => __( 'Color de acento', 'stories' ),
+		'--color-primary-accent-light' => __( 'Color de acento claro', 'stories' ),
+		'--button-primary-background'  => __( 'Fondo del botón principal', 'stories' ),
+		'--color-secondary'            => __( 'Color secundario', 'stories' ),
+		'--color-tertiary'             => __( 'Color terciario', 'stories' ),
+		'--color-quaternary'           => __( 'Color cuaternario', 'stories' ),
+		'--bg-body'                    => __( 'Fondo de página', 'stories' ),
+		'--header-background'          => __( 'Fondo de cabecera', 'stories' ),
+		'--footer-background'          => __( 'Fondo del pie de página', 'stories' ),
+		'--accent-background-1'        => __( 'Fondo de acento 1', 'stories' ),
+		'--accent-background-2'        => __( 'Fondo de acento 2', 'stories' ),
+		'--bright-line'                => __( 'Línea clara', 'stories' ),
+		'--shadow-color'               => __( 'Color de sombra', 'stories' ),
+		'--color-text-heading'         => __( 'Texto de encabezados', 'stories' ),
+		'--color-text-body'            => __( 'Texto del cuerpo', 'stories' ),
+		'--color-text-muted'           => __( 'Texto atenuado', 'stories' ),
+		'--color-text-light'           => __( 'Texto claro', 'stories' ),
+		'--color-text-white'           => __( 'Texto blanco', 'stories' ),
+		'--color-text-subtle'          => __( 'Texto sutil', 'stories' ),
+		'--color-text-footer'          => __( 'Texto del pie de página', 'stories' ),
+		'--color-white'                => __( 'Blanco', 'stories' ),
+		'--color-black'                => __( 'Negro', 'stories' ),
+		'--bg-card'                    => __( 'Fondo de tarjetas', 'stories' ),
+		'--bg-dark'                    => __( 'Fondo oscuro', 'stories' ),
+		'--bg-quote-front'             => __( 'Fondo de citas', 'stories' ),
+		'--border-light'               => __( 'Borde claro', 'stories' ),
+		'--format-video-bg'            => __( 'Fondo de etiqueta de video', 'stories' ),
+		'--format-video-color'         => __( 'Texto de etiqueta de video', 'stories' ),
+		'--format-video-border'        => __( 'Borde de etiqueta de video', 'stories' ),
+		'--format-gallery-bg'          => __( 'Fondo de etiqueta de galería', 'stories' ),
+		'--format-gallery-color'       => __( 'Texto de etiqueta de galería', 'stories' ),
+		'--format-gallery-border'      => __( 'Borde de etiqueta de galería', 'stories' ),
+		'--format-quote-bg'            => __( 'Fondo de etiqueta de cita', 'stories' ),
+		'--format-quote-color'         => __( 'Texto de etiqueta de cita', 'stories' ),
+		'--format-quote-border'        => __( 'Borde de etiqueta de cita', 'stories' ),
+		'--format-quote-accent'        => __( 'Acento de etiqueta de cita', 'stories' ),
+		'--format-audio-bg'            => __( 'Fondo de etiqueta de audio', 'stories' ),
+		'--format-audio-color'         => __( 'Texto de etiqueta de audio', 'stories' ),
+		'--format-audio-border'        => __( 'Borde de etiqueta de audio', 'stories' ),
+	);
 	?>
 	<div class="stories-color-schemes-grid">
-		<?php foreach ( $schemes as $slug => $scheme ) : 
+		<?php foreach ( $schemes as $slug => $scheme ) :
 			$is_selected = ( $current_value === $slug );
+			$scheme_id   = sanitize_html_class( $slug );
+			$dialog_id   = 'stories-color-dialog-' . $scheme_id;
+			$color_vars  = stories_get_editable_color_scheme_vars( $slug );
+			$color_defaults = stories_get_editable_color_scheme_vars( $slug, false );
+			$scheme_customizations = isset( $customizations[ $slug ] ) && is_array( $customizations[ $slug ] )
+				? $customizations[ $slug ]
+				: array();
+			$preview     = array(
+				'primary' => isset( $color_vars['--color-primary'] ) ? $color_vars['--color-primary'] : $scheme['preview']['primary'],
+				'accent'  => isset( $color_vars['--color-primary-accent'] ) ? $color_vars['--color-primary-accent'] : $scheme['preview']['accent'],
+				'header'  => isset( $color_vars['--header-background'] ) ? $color_vars['--header-background'] : $scheme['preview']['header'],
+				'footer'  => isset( $color_vars['--footer-background'] ) ? $color_vars['--footer-background'] : $scheme['preview']['footer'],
+			);
 			?>
-			<label class="stories-color-scheme-card <?php echo $is_selected ? 'is-selected' : ''; ?>" for="scheme_<?php echo esc_attr( $slug ); ?>">
+			<div class="stories-color-scheme-card <?php echo $is_selected ? 'is-selected' : ''; ?>">
 				<input type="radio" name="stories_theme_options[color_scheme]" id="scheme_<?php echo esc_attr( $slug ); ?>" value="<?php echo esc_attr( $slug ); ?>" <?php checked( $current_value, $slug ); ?>>
-				<div class="scheme-preview-bar">
-					<span class="preview-swatch" style="background-color: <?php echo esc_attr( $scheme['preview']['primary'] ); ?>;" title="<?php esc_attr_e( 'Color Primario', 'stories' ); ?>"></span>
-					<span class="preview-swatch" style="background-color: <?php echo esc_attr( $scheme['preview']['accent'] ); ?>;" title="<?php esc_attr_e( 'Color Acento', 'stories' ); ?>"></span>
-					<span class="preview-swatch" style="background-color: <?php echo esc_attr( $scheme['preview']['header'] ); ?>;" title="<?php esc_attr_e( 'Cabecera', 'stories' ); ?>"></span>
-					<span class="preview-swatch" style="background-color: <?php echo esc_attr( $scheme['preview']['footer'] ); ?>;" title="<?php esc_attr_e( 'Footer', 'stories' ); ?>"></span>
-				</div>
-				<div class="scheme-info">
-					<strong class="scheme-title"><?php echo esc_html( $scheme['label'] ); ?></strong>
-					<span class="scheme-desc"><?php echo esc_html( $scheme['description'] ); ?></span>
-				</div>
-			</label>
+				<label class="scheme-card-content" for="scheme_<?php echo esc_attr( $slug ); ?>">
+					<div class="scheme-preview-bar">
+						<span class="preview-swatch" style="background-color: <?php echo esc_attr( $preview['primary'] ); ?>;" title="<?php esc_attr_e( 'Color Primario', 'stories' ); ?>"></span>
+						<span class="preview-swatch" style="background-color: <?php echo esc_attr( $preview['accent'] ); ?>;" title="<?php esc_attr_e( 'Color Acento', 'stories' ); ?>"></span>
+						<span class="preview-swatch" style="background-color: <?php echo esc_attr( $preview['header'] ); ?>;" title="<?php esc_attr_e( 'Cabecera', 'stories' ); ?>"></span>
+						<span class="preview-swatch" style="background-color: <?php echo esc_attr( $preview['footer'] ); ?>;" title="<?php esc_attr_e( 'Pie de página', 'stories' ); ?>"></span>
+					</div>
+					<div class="scheme-info">
+						<strong class="scheme-title"><?php echo esc_html( $scheme['label'] ); ?></strong>
+						<span class="scheme-desc"><?php echo esc_html( $scheme['description'] ); ?></span>
+					</div>
+				</label>
+				<button type="button" class="button stories-edit-scheme-btn" aria-haspopup="dialog" aria-controls="<?php echo esc_attr( $dialog_id ); ?>">
+					<?php esc_html_e( 'Personalizar colores', 'stories' ); ?>
+				</button>
+				<dialog class="stories-color-dialog" id="<?php echo esc_attr( $dialog_id ); ?>" aria-labelledby="<?php echo esc_attr( $dialog_id ); ?>-title">
+					<div class="stories-color-dialog-header">
+						<h2 id="<?php echo esc_attr( $dialog_id ); ?>-title">
+							<?php
+							printf(
+								/* translators: %s: color scheme name. */
+								esc_html__( 'Personalizar colores: %s', 'stories' ),
+								esc_html( $scheme['label'] )
+							);
+							?>
+						</h2>
+						<button type="button" class="stories-color-dialog-close" aria-label="<?php esc_attr_e( 'Cerrar', 'stories' ); ?>">&times;</button>
+					</div>
+					<p class="description"><?php esc_html_e( 'Los cambios se guardan al pulsar «Guardar cambios» en esta página.', 'stories' ); ?></p>
+					<div class="stories-color-edit-grid">
+						<?php foreach ( $color_vars as $css_var => $value ) : ?>
+							<?php
+							$input_value = $value;
+							if ( 4 === strlen( $input_value ) ) {
+								$input_value = '#' . $input_value[1] . $input_value[1] . $input_value[2] . $input_value[2] . $input_value[3] . $input_value[3];
+							}
+							$default_value = isset( $color_defaults[ $css_var ] ) ? $color_defaults[ $css_var ] : $value;
+							if ( 4 === strlen( $default_value ) ) {
+								$default_value = '#' . $default_value[1] . $default_value[1] . $default_value[2] . $default_value[2] . $default_value[3] . $default_value[3];
+							}
+							$has_custom_value = isset( $scheme_customizations[ $css_var ] );
+							$input_name       = 'stories_theme_options[color_scheme_customizations][' . $slug . '][' . $css_var . ']';
+							$reset_name       = 'stories_theme_options[color_scheme_customization_resets][' . $slug . '][' . $css_var . ']';
+							$input_id         = $dialog_id . '-' . sanitize_html_class( substr( $css_var, 2 ) );
+							$label            = isset( $color_labels[ $css_var ] ) ? $color_labels[ $css_var ] : ucwords( str_replace( '-', ' ', substr( $css_var, 2 ) ) );
+							?>
+							<div class="stories-color-edit-item">
+								<label for="<?php echo esc_attr( $input_id ); ?>"><?php echo esc_html( $label ); ?></label>
+								<div class="stories-color-edit-controls">
+									<input type="text" id="<?php echo esc_attr( $input_id ); ?>" value="<?php echo esc_attr( $input_value ); ?>" class="stories-color-picker" data-default-color="<?php echo esc_attr( $default_value ); ?>" data-option-name="<?php echo esc_attr( $input_name ); ?>" <?php echo $has_custom_value ? 'name="' . esc_attr( $input_name ) . '"' : ''; ?>>
+									<button type="button" class="button stories-reset-color-btn" title="<?php echo esc_attr( sprintf( __( 'Restaurar %s al color original', 'stories' ), $label ) ); ?>"><?php esc_html_e( 'Restaurar', 'stories' ); ?></button>
+									<input type="hidden" class="stories-color-reset-state" value="0" data-reset-name="<?php echo esc_attr( $reset_name ); ?>">
+								</div>
+							</div>
+						<?php endforeach; ?>
+					</div>
+					<div class="stories-color-dialog-footer">
+						<button type="button" class="button stories-color-dialog-close"><?php esc_html_e( 'Cerrar', 'stories' ); ?></button>
+					</div>
+				</dialog>
+			</div>
 		<?php endforeach; ?>
 	</div>
 	<?php
