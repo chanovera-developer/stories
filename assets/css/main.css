@@ -3543,6 +3543,8 @@ body.stories-lightbox-open {
         font-weight: 700;
         text-decoration: none;
         transition: all var(--transition-fast);
+        border-radius: var(--minibadge-border-radius);
+        corner-shape: squircle;
 
         &:hover {
             background: var(--color-primary-hover, #7cb342);
