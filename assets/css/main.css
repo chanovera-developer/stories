@@ -3602,6 +3602,8 @@ body.stories-lightbox-open {
         color: #ffffff;
         cursor: pointer;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        border-radius: var(--badge-border-radius);
+        corner-shape: squircle;
         transition: all var(--transition-fast);
 
         &:hover {
