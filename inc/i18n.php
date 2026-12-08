@@ -753,13 +753,16 @@ function stories_get_language_flag( $lang ) {
 }
 
 /**
- * Output modern custom language switcher dropdown with rich styles and icons.
+ * Output a compact language toggle.
  */
 function stories_language_switcher() {
 	if ( ! stories_is_multilingual_enabled() ) {
 		return;
 	}
 	$current_lang = stories_get_current_language();
+	if ( ! in_array( $current_lang, array( 'es', 'en' ), true ) ) {
+		$current_lang = stories_get_default_language();
+	}
 
 	// Determine URLs for each language.
 	$url_es = '';
@@ -812,69 +815,29 @@ function stories_language_switcher() {
 
 	$languages = array(
 		'es' => array(
-			'code' => 'ES',
+			'code' => 'es',
 			'name' => __( 'Español', 'stories' ),
 			'url'  => $url_es,
 		),
 		'en' => array(
-			'code' => 'EN',
+			'code' => 'en',
 			'name' => __( 'English', 'stories' ),
 			'url'  => $url_en,
 		),
 	);
+	$target_lang = 'en' === $current_lang ? 'es' : 'en';
 	?>
-	<div class="language-switcher" id="language-switcher">
-		<button type="button" 
-				class="language-switcher__trigger" 
-				id="language-switcher-trigger" 
-				aria-haspopup="listbox" 
-				aria-expanded="false" 
-				aria-controls="language-switcher-menu" 
-				aria-label="<?php esc_attr_e( 'Select language', 'stories' ); ?>" 
-				onclick="storiesToggleLanguageDropdown(this)">
-			<span class="language-switcher__flag" aria-hidden="true">
-				<?php echo stories_get_language_flag( $current_lang ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-			</span>
-			<span class="language-switcher__label"><?php echo esc_html( strtoupper( $current_lang ) ); ?></span>
-			<span class="language-switcher__arrow" aria-hidden="true">
-				<svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
-					<path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-				</svg>
-			</span>
-		</button>
-
-		<ul class="language-switcher__menu" 
-			id="language-switcher-menu" 
-			role="listbox" 
-			aria-labelledby="language-switcher-trigger" 
-			tabindex="-1">
-			<?php foreach ( $languages as $lang_key => $lang_data ) : 
-				$is_active = ( $lang_key === $current_lang );
-				?>
-				<li role="option" 
-					class="language-switcher__option <?php echo $is_active ? 'is-active' : ''; ?>" 
-					aria-selected="<?php echo $is_active ? 'true' : 'false'; ?>" 
-					tabindex="0" 
-					data-lang="<?php echo esc_attr( $lang_key ); ?>" 
-					data-url="<?php echo esc_url( $lang_data['url'] ); ?>" 
-					onclick="storiesSelectLanguage('<?php echo esc_js( $lang_key ); ?>', '<?php echo esc_url( $lang_data['url'] ); ?>')" 
-					onkeydown="storiesHandleLanguageKey(event, '<?php echo esc_js( $lang_key ); ?>', '<?php echo esc_url( $lang_data['url'] ); ?>')">
-					<span class="language-switcher__option-flag" aria-hidden="true">
-						<?php echo stories_get_language_flag( $lang_key ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					</span>
-					<span class="language-switcher__option-name"><?php echo esc_html( $lang_data['name'] ); ?></span>
-					<span class="language-switcher__option-code"><?php echo esc_html( $lang_data['code'] ); ?></span>
-					<?php if ( $is_active ) : ?>
-						<span class="language-switcher__option-check" aria-hidden="true">
-							<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-								<path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/>
-							</svg>
-						</span>
-					<?php endif; ?>
-				</li>
-			<?php endforeach; ?>
-		</ul>
-	</div>
+	<a
+		class="language-switcher language-switcher--toggle <?php echo 'en' === $current_lang ? 'is-en' : 'is-es'; ?>"
+		href="<?php echo esc_url( $languages[ $target_lang ]['url'] ); ?>"
+		lang="<?php echo esc_attr( $target_lang ); ?>"
+		hreflang="<?php echo esc_attr( $target_lang ); ?>"
+		aria-label="<?php echo esc_attr( sprintf( __( 'Switch language to %s', 'stories' ), $languages[ $target_lang ]['name'] ) ); ?>"
+	>
+		<span class="language-switcher__thumb" aria-hidden="true">
+			<?php echo esc_html( $languages[ $current_lang ]['code'] ); ?>
+		</span>
+	</a>
 	<?php
 }
 
