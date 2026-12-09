@@ -188,6 +188,58 @@
 					]
 				},
 				{
+					"name": "Montserrat",
+					"slug": "montserrat",
+					"fontFamily": "\"Montserrat\", sans-serif",
+					"fontFace": [
+						{
+							"src": [
+								"file:./assets/fonts/montserrat/montserrat-v25-latin-regular.woff2"
+							],
+							"fontWeight": "400",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"fontFamily": "Montserrat"
+						},
+						{
+							"src": [
+								"file:./assets/fonts/montserrat/montserrat-v25-latin-italic.woff2"
+							],
+							"fontWeight": "400",
+							"fontStyle": "italic",
+							"fontDisplay": "swap",
+							"fontFamily": "Montserrat"
+						},
+						{
+							"src": [
+								"file:./assets/fonts/montserrat/montserrat-v25-latin-700.woff2"
+							],
+							"fontWeight": "700",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"fontFamily": "Montserrat"
+						},
+						{
+							"src": [
+								"file:./assets/fonts/montserrat/montserrat-v25-latin-700italic.woff2"
+							],
+							"fontWeight": "700",
+							"fontStyle": "italic",
+							"fontDisplay": "swap",
+							"fontFamily": "Montserrat"
+						},
+						{
+							"src": [
+								"file:./assets/fonts/montserrat/Montserrat-ExtraBold.woff2"
+							],
+							"fontWeight": "900",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"fontFamily": "Montserrat"
+						}
+					]
+				},
+				{
 					"name": "Bricolage Grotesque",
 					"slug": "bricolage-grotesque",
 					"fontFamily": "\"Bricolage Grotesque\", sans-serif",

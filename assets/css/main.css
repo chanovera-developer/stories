@@ -2965,7 +2965,7 @@ select {
     width: 100%;
     height: var(--size-button);
     padding: .5rem .75rem;
-    font-family: var(--wp--preset--font-family--manrope);
+    font-family: var(--font-body, var(--wp--preset--font-family--manrope));
     font-size: var(--wp--preset--font-size--medium);
     font-weight: 400;
     line-height: 1.4;
@@ -3008,7 +3008,7 @@ select {
     }
 
     &::placeholder {
-        font-family: var(--wp--preset--font-family--manrope);
+        font-family: var(--font-body, var(--wp--preset--font-family--manrope));
         font-size: var(--wp--preset--font-size--medium);
         color: rgba(0, 0, 0, 0.4);
     }
@@ -3069,7 +3069,7 @@ textarea {
 /* Buttons */
 
 button {
-    font-family: var(--wp--preset--font-family--manrope);
+    font-family: var(--font-body, var(--wp--preset--font-family--manrope));
     font-size: var(--wp--preset--font-size--medium);
     font-weight: 500;
 }
@@ -3083,7 +3083,7 @@ button {
     display: inline-flex;
     align-items: center;
     justify-content: space-between;
-    font-family: var(--wp--preset--font-family--manrope);
+    font-family: var(--font-body, var(--wp--preset--font-family--manrope));
     font-size: var(--wp--preset--font-size--medium);
     font-weight: 500;
     height: var(--size-button);
