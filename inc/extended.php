@@ -118,6 +118,154 @@ function stories_custom_menu_walker( $item_output, $item, $depth, $args ) {
 add_filter( 'walker_nav_menu_start_el', 'stories_custom_menu_walker', 10, 4 );
 
 /**
+ * Add an icon selector to each item in the classic menu editor.
+ *
+ * @param int      $item_id           Menu item ID.
+ * @param WP_Post  $item              Menu item object.
+ * @param int      $depth             Menu item depth.
+ * @param stdClass $args              Menu editor arguments.
+ * @param int      $current_object_id Current object ID.
+ */
+function stories_menu_item_icon_field( $item_id, $item, $depth, $args, $current_object_id ) {
+	if ( ! current_user_can( 'edit_theme_options' ) ) {
+		return;
+	}
+
+	$icons         = stories_get_svg_icons();
+	$selected_icon = get_post_meta( $item_id, '_stories_menu_icon', true );
+	$selected_icon = is_string( $selected_icon ) && isset( $icons[ $selected_icon ] ) ? $selected_icon : '';
+	$icon_label    = $selected_icon ? ucwords( str_replace( array( '-', '_' ), ' ', $selected_icon ) ) : __( 'No icon', 'stories' );
+	$picker_id     = 'stories-menu-icon-picker-' . absint( $item_id );
+	?>
+	<div class="field-stories-menu-icon description description-wide stories-menu-icon-field">
+		<strong><?php esc_html_e( 'Menu icon', 'stories' ); ?></strong>
+		<button
+			type="button"
+			class="button stories-menu-icon-toggle"
+			aria-expanded="false"
+			aria-controls="<?php echo esc_attr( $picker_id ); ?>">
+			<span class="stories-menu-icon-preview" aria-hidden="true"><?php echo $selected_icon ? stories_get_icon( $selected_icon ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+			<span class="stories-menu-icon-label"><?php echo esc_html( $icon_label ); ?></span>
+		</button>
+		<input
+			type="hidden"
+			name="stories_menu_icon[<?php echo esc_attr( $item_id ); ?>]"
+			value="<?php echo esc_attr( $selected_icon ); ?>">
+		<div
+			id="<?php echo esc_attr( $picker_id ); ?>"
+			class="stories-menu-icon-grid"
+			role="group"
+			aria-label="<?php esc_attr_e( 'Available icons', 'stories' ); ?>"
+			hidden></div>
+	</div>
+	<?php
+}
+add_action( 'wp_nav_menu_item_custom_fields', 'stories_menu_item_icon_field', 10, 5 );
+
+/**
+ * Load the visual icon picker only on the classic menu editor screen.
+ *
+ * @param string $hook_suffix Current admin page hook.
+ */
+function stories_enqueue_menu_icon_picker_assets( $hook_suffix ) {
+	if ( 'nav-menus.php' !== $hook_suffix ) {
+		return;
+	}
+
+	$style_path  = STORIES_DIR . '/assets/css/menu-icon-picker.css';
+	$script_path = STORIES_DIR . '/assets/js/menu-icon-picker.js';
+
+	wp_enqueue_style(
+		'stories-menu-icon-picker',
+		STORIES_URI . '/assets/css/menu-icon-picker.css',
+		array(),
+		filemtime( $style_path )
+	);
+
+	wp_enqueue_script(
+		'stories-menu-icon-picker',
+		STORIES_URI . '/assets/js/menu-icon-picker.js',
+		array(),
+		filemtime( $script_path ),
+		true
+	);
+
+	$icons        = stories_get_svg_icons();
+	$icon_choices = array();
+
+	foreach ( array_keys( $icons ) as $icon_key ) {
+		$icon_choices[ $icon_key ] = array(
+			'label' => ucwords( str_replace( array( '-', '_' ), ' ', $icon_key ) ),
+			'svg'   => stories_get_icon( $icon_key ),
+		);
+	}
+
+	wp_localize_script(
+		'stories-menu-icon-picker',
+		'storiesMenuIconPicker',
+		array(
+			'icons'   => $icon_choices,
+			'noIcon'  => __( 'No icon', 'stories' ),
+		)
+	);
+}
+add_action( 'admin_enqueue_scripts', 'stories_enqueue_menu_icon_picker_assets' );
+
+/**
+ * Save the selected icon key as menu item metadata.
+ *
+ * @param int   $menu_id         Menu ID.
+ * @param int   $menu_item_id    Menu item ID.
+ * @param array $menu_item_data  Menu item data.
+ */
+function stories_save_menu_item_icon( $menu_id, $menu_item_id, $menu_item_data ) {
+	if ( ! current_user_can( 'edit_theme_options' ) || ! isset( $_POST['stories_menu_icon'] ) || ! is_array( $_POST['stories_menu_icon'] ) ) {
+		return;
+	}
+
+	$submitted_icons = wp_unslash( $_POST['stories_menu_icon'] );
+	if ( ! array_key_exists( $menu_item_id, $submitted_icons ) || ! is_string( $submitted_icons[ $menu_item_id ] ) ) {
+		return;
+	}
+
+	$icon_key = sanitize_key( $submitted_icons[ $menu_item_id ] );
+	$icons    = stories_get_svg_icons();
+
+	if ( isset( $icons[ $icon_key ] ) ) {
+		update_post_meta( $menu_item_id, '_stories_menu_icon', $icon_key );
+	} else {
+		delete_post_meta( $menu_item_id, '_stories_menu_icon' );
+	}
+}
+add_action( 'wp_update_nav_menu_item', 'stories_save_menu_item_icon', 10, 3 );
+
+/**
+ * Render the saved SVG icon before its menu item's title.
+ *
+ * @param string   $title The menu item's title.
+ * @param WP_Post  $item  The current menu item.
+ * @param stdClass $args  An object of wp_nav_menu() arguments.
+ * @param int      $depth Depth of the current menu item.
+ * @return string Menu item title with its optional icon.
+ */
+function stories_render_menu_item_icon( $title, $item, $args, $depth ) {
+	$stored_icon = get_post_meta( $item->ID, '_stories_menu_icon', true );
+	if ( ! is_string( $stored_icon ) ) {
+		return $title;
+	}
+
+	$icon_key = sanitize_key( $stored_icon );
+	$icons    = stories_get_svg_icons();
+
+	if ( ! isset( $icons[ $icon_key ] ) ) {
+		return $title;
+	}
+
+	return '<span class="stories-menu-item-icon" aria-hidden="true">' . stories_get_icon( $icon_key ) . '</span>' . $title;
+}
+add_filter( 'nav_menu_item_title', 'stories_render_menu_item_icon', 30, 4 );
+
+/**
  * Enable SVG uploads in WordPress Media Library.
  *
  * @param array $mimes Allowed mime types.

@@ -2484,6 +2484,22 @@ body {
     }
 }
 
+/* Menu item SVG icon picker output */
+.main-navigation .stories-menu-item-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline-end: .45em;
+    vertical-align: middle;
+    line-height: 1;
+}
+
+.main-navigation .stories-menu-item-icon svg {
+    display: block;
+    width: 1em;
+    height: 1em;
+}
+
 /* ==========================================================================
    Stories Theme - Navigation Pagination Styles
    Multi-Style System (.navigation.pagination)
