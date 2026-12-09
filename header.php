@@ -44,9 +44,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</div>
 				<div class="stories-navigation">
 					<?php
+					$header_menu_location = function_exists( 'stories_get_header_menu_location' ) ? stories_get_header_menu_location() : 'primary';
 					$menu_html = wp_nav_menu(
 						array(
-							'theme_location'  => 'primary',
+							'theme_location'  => $header_menu_location,
 							'container'       => 'nav',
 							'container_class' => 'main-navigation',
 							'echo'            => false,
@@ -88,7 +89,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<div class="bar"></div>
 						</div>
 					</button>
-					<?php if ( has_nav_menu( 'primary' ) ) : ?>
+					<?php if ( has_nav_menu( $header_menu_location ) ) : ?>
 						<button type="button" id="menu-mobile__button" class="menu-mobile__button" onclick="toggleMenuMobile()" aria-label="Open mobile menu">
 							<span class="bar"></span>
 						</button>

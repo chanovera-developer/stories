@@ -88,7 +88,7 @@ add_action( 'wp_head', 'stories_pingback_header' );
  * Wraps nav menu items with children in wrapper-for-title with submenu toggle button.
  */
 function stories_custom_menu_walker( $item_output, $item, $depth, $args ) {
-	if ( empty( $args->theme_location ) || $args->theme_location !== 'primary' ) {
+	if ( empty( $args->theme_location ) || ! in_array( $args->theme_location, array( 'primary', 'primary-special' ), true ) ) {
 		return $item_output;
 	}
 

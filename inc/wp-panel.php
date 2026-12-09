@@ -321,7 +321,25 @@ function stories_settings_init() {
 	);
 
 	/* -------------------------------------------------------------------------
-	 * Section 4: Estilos y Apariencia
+	 * Section 4: Navigation Menus
+	 * ------------------------------------------------------------------------- */
+	add_settings_section(
+		'stories_navigation_section',
+		__( 'Menús de navegación', 'stories' ),
+		'__return_empty_string',
+		'stories_options'
+	);
+
+	add_settings_field(
+		'special_menu_page',
+		__( 'Menú alternativo en', 'stories' ),
+		'stories_render_special_menu_page_field',
+		'stories_options',
+		'stories_navigation_section'
+	);
+
+	/* -------------------------------------------------------------------------
+	 * Section 5: Estilos y Apariencia
 	 * ------------------------------------------------------------------------- */
 	add_settings_section(
 		'stories_appearance_section',
@@ -451,7 +469,7 @@ function stories_settings_init() {
 	);
 
 	/* -------------------------------------------------------------------------
-	 * Section 5: Tipografía y Fuentes
+	 * Section 6: Tipografía y Fuentes
 	 * ------------------------------------------------------------------------- */
 	add_settings_section(
 		'stories_typography_section',
@@ -503,7 +521,7 @@ function stories_settings_init() {
 	);
 
 	/* -------------------------------------------------------------------------
-	 * Section 6: Pie de Página (Footer)
+	 * Section 7: Pie de Página (Footer)
 	 * ------------------------------------------------------------------------- */
 	add_settings_section(
 		'stories_footer_section',
@@ -541,7 +559,7 @@ function stories_settings_init() {
 	);
 
 	/* -------------------------------------------------------------------------
-	 * Section 7: Contact Information
+	 * Section 8: Contact Information
 	 * ------------------------------------------------------------------------- */
 	add_settings_section(
 		'stories_contact_section',
@@ -699,6 +717,23 @@ function stories_sanitize_theme_options( $input ) {
 		$sanitized['pagination_style'] = $input['pagination_style'];
 	} else {
 		$sanitized['pagination_style'] = 'default';
+	}
+
+	// Special header menu page.
+	$special_menu_page = isset( $input['special_menu_page'] ) && is_scalar( $input['special_menu_page'] )
+		? sanitize_text_field( (string) $input['special_menu_page'] )
+		: '';
+	if ( 'front' === $special_menu_page ) {
+		$sanitized['special_menu_page'] = 'front';
+	} elseif ( ctype_digit( $special_menu_page ) && absint( $special_menu_page ) > 0 ) {
+		$selected_page = get_post( absint( $special_menu_page ) );
+		if ( $selected_page && 'page' === $selected_page->post_type && 'trash' !== $selected_page->post_status ) {
+			$sanitized['special_menu_page'] = (string) $selected_page->ID;
+		} else {
+			$sanitized['special_menu_page'] = '';
+		}
+	} else {
+		$sanitized['special_menu_page'] = '';
 	}
 
 	// Typography options
@@ -1042,6 +1077,37 @@ function stories_render_select_field( $args ) {
 	<?php if ( ! empty( $args['description'] ) ) : ?>
 		<p class="description"><?php echo esc_html( $args['description'] ); ?></p>
 	<?php endif; ?>
+	<?php
+}
+
+/**
+ * Render the page selector for the special header menu.
+ */
+function stories_render_special_menu_page_field() {
+	$options       = get_option( 'stories_theme_options', array() );
+	$current_value = isset( $options['special_menu_page'] ) ? (string) $options['special_menu_page'] : '';
+	$pages         = get_pages(
+		array(
+			'sort_column' => 'menu_order,post_title',
+			'sort_order'  => 'ASC',
+		)
+	);
+	if ( ! is_array( $pages ) ) {
+		$pages = array();
+	}
+	?>
+	<select name="stories_theme_options[special_menu_page]" id="stories_special_menu_page" class="stories-select-field">
+		<option value="" <?php selected( $current_value, '' ); ?>><?php esc_html_e( 'Desactivado: usar el menú principal en todas las páginas', 'stories' ); ?></option>
+		<option value="front" <?php selected( $current_value, 'front' ); ?>><?php esc_html_e( 'Página de inicio', 'stories' ); ?></option>
+		<?php foreach ( $pages as $page ) : ?>
+			<option value="<?php echo esc_attr( (string) $page->ID ); ?>" <?php selected( $current_value, (string) $page->ID ); ?>>
+				<?php echo esc_html( get_the_title( $page ) ); ?>
+			</option>
+		<?php endforeach; ?>
+	</select>
+	<p class="description">
+		<?php esc_html_e( 'Asigna el menú en Apariencia > Menús y elige aquí dónde mostrarlo. El menú principal se usará en el resto del sitio; si no asignas un menú alternativo, se conserva el principal. Si la página seleccionada está enlazada con su traducción, el menú alternativo aparecerá en ambas.', 'stories' ); ?>
+	</p>
 	<?php
 }
 

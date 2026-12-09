@@ -51,12 +51,13 @@ if ( ! function_exists( 'stories_setup' ) ) :
 		// Register Navigation Menus.
 		register_nav_menus(
 			array(
-				'primary'  => __( 'Primary Menu', 'stories' ),
-				'footer'   => __( 'Footer Menu', 'stories' ),
-				'social'   => __( 'Social Menu', 'stories' ),
-				'footer-1' => __( 'Footer 1', 'stories' ),
-				'footer-2' => __( 'Footer 2', 'stories' ),
-				'footer-3' => __( 'Footer 3', 'stories' ),
+				'primary'         => __( 'Primary Menu', 'stories' ),
+				'primary-special' => __( 'Menú alternativo (página especial)', 'stories' ),
+				'footer'          => __( 'Footer Menu', 'stories' ),
+				'social'          => __( 'Social Menu', 'stories' ),
+				'footer-1'        => __( 'Footer 1', 'stories' ),
+				'footer-2'        => __( 'Footer 2', 'stories' ),
+				'footer-3'        => __( 'Footer 3', 'stories' ),
 			)
 		);
 
@@ -95,6 +96,33 @@ if ( ! function_exists( 'stories_setup' ) ) :
 	}
 endif;
 add_action( 'after_setup_theme', 'stories_setup' );
+
+/**
+ * Get the menu location to display in the site header.
+ *
+ * @return string Menu location.
+ */
+function stories_get_header_menu_location() {
+	$options = get_option( 'stories_theme_options', array() );
+	if ( ! is_array( $options ) ) {
+		$options = array();
+	}
+
+	$special_page = isset( $options['special_menu_page'] ) ? (string) $options['special_menu_page'] : '';
+	$use_special  = 'front' === $special_page && is_front_page();
+
+	if ( ! $use_special && ctype_digit( $special_page ) ) {
+		$special_page_id = absint( $special_page );
+		$current_page_id = absint( get_queried_object_id() );
+
+		if ( $special_page_id > 0 && is_page() ) {
+			$paired_page_id = absint( get_post_meta( $special_page_id, '_stories_translation_of', true ) );
+			$use_special    = is_page( $special_page_id ) || $current_page_id === $paired_page_id;
+		}
+	}
+
+	return $use_special && has_nav_menu( 'primary-special' ) ? 'primary-special' : 'primary';
+}
 
 /**
  * Set content width in pixels.
