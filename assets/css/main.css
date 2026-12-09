@@ -2681,6 +2681,7 @@ body {
     &.pagination--segmented,
     body.pagination-style-segmented & {
         & .nav-links {
+            border-radius: var(--badge-border-radius);
             display: inline-flex;
             gap: 3px;
             padding: 4px;
@@ -2692,12 +2693,18 @@ body {
                 0 1px 0 color-mix(in srgb, var(--color-white), transparent 80%);
             overflow: hidden;
 
+            .is-chromium & {
+                corner-shape: squircle;
+            }
+
             & .page-numbers {
                 width: 2.875rem;
                 height: 2.875rem;
                 background: transparent;
                 box-shadow: none;
                 font-size: 0.9rem;
+                border-radius: calc(var(--badge-border-radius) - 4px);
+                corner-shape: inherit;
                 transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
 
                 @media (width >=1366px) {
