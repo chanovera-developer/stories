@@ -20,6 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<div class="about">
 					<?php
 					$stories_options = get_option('stories_theme_options', array());
+					if ( ! is_array( $stories_options ) ) {
+						$stories_options = array();
+					}
 
 					$footer_logo  = !empty($stories_options['footer_logo'])
 						? $stories_options['footer_logo']

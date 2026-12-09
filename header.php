@@ -28,10 +28,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<div class="content">
 				<div class="site-brand">
 					<?php
+					$home_url = function_exists( 'stories_get_current_language_home_url' ) ? stories_get_current_language_home_url() : home_url( '/' );
 					if ( ! has_custom_logo() ) {
-						printf( '<a href="%s" aria-label="%s">%s</a>', esc_url( home_url( '/' ) ), esc_attr__( 'Home', 'stories' ), esc_html( get_bloginfo( 'name' ) ) );
+						printf( '<a href="%s" aria-label="%s">%s</a>', esc_url( $home_url ), esc_attr__( 'Home', 'stories' ), esc_html( get_bloginfo( 'name' ) ) );
 					} else {
-						the_custom_logo();
+						$custom_logo_html = get_custom_logo();
+						$custom_logo_html = str_replace(
+							'href="' . esc_url( home_url( '/' ) ) . '"',
+							'href="' . esc_url( $home_url ) . '"',
+							$custom_logo_html
+						);
+						echo $custom_logo_html;
 					}
 					?>
 				</div>
@@ -58,7 +65,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						echo $menu_html;
 					}
 					?>
-					<form role="search" method="get" class="stories-custom-searchform" id="stories-custom-searchform" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+					<form role="search" method="get" class="stories-custom-searchform" id="stories-custom-searchform" action="<?php echo esc_url( stories_add_language_query_arg( home_url( '/' ) ) ); ?>">
 						<div class="section">
 							<label class="screen-reader-text" for="s"><?php esc_html_e( 'Buscar', 'stories' ); ?></label>
 							<input class="wp-block-search__input" type="text" value="" name="s" id="s" placeholder="<?php esc_html_e( 'Buscar', 'stories' ); ?>">

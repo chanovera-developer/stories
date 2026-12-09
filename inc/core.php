@@ -246,7 +246,10 @@ function stories_enqueue_scripts() {
 	$enable_is_chromium = isset( $theme_options['enable_is_chromium'] ) ? ! empty( $theme_options['enable_is_chromium'] ) : true;
 
 	$posts_page_id = get_option( 'page_for_posts' );
-	$all_posts_url = ( 'page' === get_option( 'show_on_front' ) && ! empty( $posts_page_id ) ) ? get_permalink( $posts_page_id ) : home_url( '/' );
+	$all_posts_url = ( 'page' === get_option( 'show_on_front' ) && ! empty( $posts_page_id ) )
+		? stories_get_permalink_for_language( $posts_page_id, stories_get_current_language() )
+		: home_url( '/' );
+	$all_posts_url = stories_add_language_query_arg( $all_posts_url );
 
 	stories_enqueue_script( 'stories-main', $a['js']['main'], array(), true );
 	wp_localize_script(
@@ -325,3 +328,42 @@ function stories_widgets_init() {
 	);
 }
 add_action( 'widgets_init', 'stories_widgets_init' );
+
+/**
+ * Register language-specific widget areas.
+ */
+function stories_language_widgets_init() {
+	$areas = array(
+		'sidebar-1-es'    => array(
+			'name'        => __( 'Barra lateral de entradas (Español)', 'stories' ),
+			'description' => __( 'Widgets para entradas y archivos en español.', 'stories' ),
+		),
+		'sidebar-1-en'    => array(
+			'name'        => __( 'Posts sidebar (English)', 'stories' ),
+			'description' => __( 'Widgets for English posts and archives.', 'stories' ),
+		),
+		'sidebar-page-es' => array(
+			'name'        => __( 'Barra lateral de páginas (Español)', 'stories' ),
+			'description' => __( 'Widgets para páginas en español.', 'stories' ),
+		),
+		'sidebar-page-en' => array(
+			'name'        => __( 'Pages sidebar (English)', 'stories' ),
+			'description' => __( 'Widgets for English pages.', 'stories' ),
+		),
+	);
+
+	foreach ( $areas as $id => $area ) {
+		register_sidebar(
+			array(
+				'id'            => $id,
+				'name'          => $area['name'],
+				'description'   => $area['description'],
+				'before_widget' => '<section id="%1$s" class="widget %2$s">',
+				'after_widget'  => '</section>',
+				'before_title'  => '<h3 class="widget-title">',
+				'after_title'   => '</h3>',
+			)
+		);
+	}
+}
+add_action( 'widgets_init', 'stories_language_widgets_init', 20 );

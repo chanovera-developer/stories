@@ -50,6 +50,7 @@ Sistema nativo de doble idioma (Español / Inglés), activable desde el panel de
 - **Cambio dinámico de locale**: Filtra `determine_locale` para switchear entre `es_ES` y `en_US` en tiempo de ejecución.
 - **Diccionario de traducción interno** (`inc/i18n.php`): Más de 300 strings de interfaz traducidos sin necesidad de plugins externos.
 - **Campos bilingües en el Footer**: Título y biografía del sitio en español e inglés con edición lado a lado en el panel de opciones.
+- **Datos de contacto para la sección CTA**: Administra teléfonos, WhatsApp, correo electrónico, dirección, horario, sitio web y otros datos desde **Stories** → **Información de Contacto**. Los teléfonos, WhatsApp y correos generan enlaces automáticamente.
 - **Compatibilidad con Polylang**: Si Polylang está activo, delega automáticamente la gestión de idioma al plugin.
 - **Filtrado de loops por idioma**: Los bucles de entradas respetan el idioma activo.
 

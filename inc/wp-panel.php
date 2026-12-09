@@ -49,6 +49,14 @@ function stories_admin_options_scripts( $hook ) {
 		STORIES_VERSION . '.' . time()
 	);
 
+	wp_enqueue_script(
+		'stories-admin-contact-items',
+		STORIES_URI . '/assets/js/admin-contact-items.js',
+		array(),
+		filemtime( STORIES_DIR . '/assets/js/admin-contact-items.js' ),
+		true
+	);
+
 	wp_add_inline_script(
 		'wp-color-picker',
 		'jQuery(document).ready(function($){
@@ -308,7 +316,7 @@ function stories_settings_init() {
 		array(
 			'id'          => 'enable_multilingual',
 			'default'     => 0,
-			'description' => __( 'Activa el selector de idiomas en la cabecera (🇲🇽 Español / 🇺🇸 English), la clonación y emparejamiento de entradas/páginas y el filtrado por idioma en los loops. Desactivado por defecto.', 'stories' ),
+			'description' => __( 'Activa el selector, la clonación y emparejamiento de entradas/páginas, la navegación, las barras laterales y el filtrado de entradas, categorías y etiquetas por idioma. Se mantiene apagado para no alterar sitios monolingües; actívalo en sitios bilingües.', 'stories' ),
 		)
 	);
 
@@ -532,8 +540,50 @@ function stories_settings_init() {
 		'stories_footer_section'
 	);
 
+	/* -------------------------------------------------------------------------
+	 * Section 7: Contact Information
+	 * ------------------------------------------------------------------------- */
+	add_settings_section(
+		'stories_contact_section',
+		__( 'Información de Contacto', 'stories' ),
+		'stories_contact_section_description',
+		'stories_options'
+	);
+
+	add_settings_field(
+		'contact_items',
+		__( 'Datos de contacto', 'stories' ),
+		'stories_render_contact_items_field',
+		'stories_options',
+		'stories_contact_section'
+	);
+
 }
 add_action( 'admin_init', 'stories_settings_init' );
+
+/**
+ * Return the supported contact item types and their labels.
+ *
+ * @return array Contact item types.
+ */
+function stories_get_contact_item_types() {
+	return array(
+		'phone'    => __( 'Teléfono', 'stories' ),
+		'whatsapp' => __( 'WhatsApp', 'stories' ),
+		'email'    => __( 'Correo electrónico', 'stories' ),
+		'address'  => __( 'Dirección', 'stories' ),
+		'hours'    => __( 'Horario de oficina', 'stories' ),
+		'website'  => __( 'Sitio web', 'stories' ),
+		'custom'   => __( 'Otro', 'stories' ),
+	);
+}
+
+/**
+ * Print the contact section description.
+ */
+function stories_contact_section_description() {
+	echo '<p>' . esc_html__( 'Añade uno o varios datos de contacto. Se mostrarán en la sección CTA de la portada; teléfonos, WhatsApp y correos tendrán enlaces automáticos.', 'stories' ) . '</p>';
+}
 
 /**
  * Sanitize theme options array.
@@ -692,6 +742,58 @@ function stories_sanitize_theme_options( $input ) {
 	}
 	if ( isset( $input['footer_logo'] ) ) {
 		$sanitized['footer_logo'] = esc_url_raw( trim( $input['footer_logo'] ) );
+	}
+
+	if ( isset( $input['contact_items'] ) && is_array( $input['contact_items'] ) ) {
+		$contact_types = stories_get_contact_item_types();
+		$contact_items = array();
+
+		foreach ( $input['contact_items'] as $contact_item ) {
+			if ( ! is_array( $contact_item ) ) {
+				continue;
+			}
+
+			$type = isset( $contact_item['type'] ) && is_string( $contact_item['type'] )
+				? sanitize_key( $contact_item['type'] )
+				: '';
+			if ( ! isset( $contact_types[ $type ] ) ) {
+				$type = 'custom';
+			}
+
+			$label = isset( $contact_item['label'] ) && is_string( $contact_item['label'] )
+				? sanitize_text_field( trim( $contact_item['label'] ) )
+				: '';
+			$value = isset( $contact_item['value'] ) && is_string( $contact_item['value'] )
+				? ( 'address' === $type || 'hours' === $type || 'custom' === $type
+					? sanitize_textarea_field( trim( $contact_item['value'] ) )
+					: sanitize_text_field( trim( $contact_item['value'] ) ) )
+				: '';
+			$url   = isset( $contact_item['url'] ) && is_string( $contact_item['url'] )
+				? esc_url_raw( trim( $contact_item['url'] ) )
+				: '';
+
+			if ( '' === $value ) {
+				continue;
+			}
+
+			if ( 'email' === $type ) {
+				$value = sanitize_email( $value );
+				if ( '' === $value ) {
+					continue;
+				}
+			}
+
+			$contact_items[] = array(
+				'type'  => $type,
+				'label' => $label,
+				'value' => $value,
+				'url'   => $url,
+			);
+		}
+
+		if ( ! empty( $contact_items ) ) {
+			$sanitized['contact_items'] = $contact_items;
+		}
 	}
 
 	return $sanitized;
@@ -1107,6 +1209,105 @@ function stories_render_media_field( $args ) {
 		<?php if ( ! empty( $args['description'] ) ) : ?>
 			<p class="description"><?php echo esc_html( $args['description'] ); ?></p>
 		<?php endif; ?>
+	</div>
+	<?php
+}
+
+/**
+ * Render the contact information repeater.
+ */
+function stories_render_contact_items_field() {
+	$options       = get_option( 'stories_theme_options', array() );
+	if ( ! is_array( $options ) ) {
+		$options = array();
+	}
+	$contact_items = isset( $options['contact_items'] ) && is_array( $options['contact_items'] )
+		? array_values( $options['contact_items'] )
+		: array();
+	$contact_types = stories_get_contact_item_types();
+
+	if ( empty( $contact_items ) ) {
+		$contact_items = array(
+			array(
+				'type'  => 'phone',
+				'label' => '',
+				'value' => '',
+				'url'   => '',
+			),
+		);
+	}
+	?>
+	<div class="stories-contact-repeater" data-next-index="<?php echo esc_attr( count( $contact_items ) ); ?>">
+		<div class="stories-contact-items" data-contact-items>
+			<?php foreach ( $contact_items as $index => $contact_item ) : ?>
+				<?php if ( is_array( $contact_item ) ) : ?>
+					<?php stories_render_contact_item_row( (string) $index, $contact_item, $contact_types ); ?>
+				<?php endif; ?>
+			<?php endforeach; ?>
+		</div>
+		<template data-contact-template>
+			<?php
+			stories_render_contact_item_row(
+				'__INDEX__',
+				array(
+					'type'  => 'phone',
+					'label' => '',
+					'value' => '',
+					'url'   => '',
+				),
+				$contact_types
+			);
+			?>
+		</template>
+		<button type="button" class="button stories-contact-add" data-contact-add>
+			<?php esc_html_e( 'Añadir dato de contacto', 'stories' ); ?>
+		</button>
+		<p class="description">
+			<?php esc_html_e( 'Para WhatsApp incluye el código de país. El enlace de mapas o de otros tipos es opcional.', 'stories' ); ?>
+		</p>
+	</div>
+	<?php
+}
+
+/**
+ * Render one row in the contact information repeater.
+ *
+ * @param string $index         Input index.
+ * @param array  $contact_item  Contact item data.
+ * @param array  $contact_types Available contact types.
+ */
+function stories_render_contact_item_row( $index, $contact_item, $contact_types ) {
+	$stored_type = isset( $contact_item['type'] ) && is_string( $contact_item['type'] ) ? $contact_item['type'] : '';
+	$type        = isset( $contact_types[ $stored_type ] ) ? $stored_type : 'phone';
+	$label = isset( $contact_item['label'] ) && is_string( $contact_item['label'] ) ? $contact_item['label'] : '';
+	$value = isset( $contact_item['value'] ) && is_string( $contact_item['value'] ) ? $contact_item['value'] : '';
+	$url   = isset( $contact_item['url'] ) && is_string( $contact_item['url'] ) ? $contact_item['url'] : '';
+	$base  = 'stories-contact-' . $index;
+	?>
+	<div class="stories-contact-row" data-contact-row>
+		<div class="stories-contact-control">
+			<label for="<?php echo esc_attr( $base ); ?>-type"><?php esc_html_e( 'Tipo', 'stories' ); ?></label>
+			<select id="<?php echo esc_attr( $base ); ?>-type" name="stories_theme_options[contact_items][<?php echo esc_attr( $index ); ?>][type]">
+				<?php foreach ( $contact_types as $type_key => $type_label ) : ?>
+					<option value="<?php echo esc_attr( $type_key ); ?>" <?php selected( $type, $type_key ); ?>><?php echo esc_html( $type_label ); ?></option>
+				<?php endforeach; ?>
+			</select>
+		</div>
+		<div class="stories-contact-control">
+			<label for="<?php echo esc_attr( $base ); ?>-label"><?php esc_html_e( 'Etiqueta (opcional)', 'stories' ); ?></label>
+			<input id="<?php echo esc_attr( $base ); ?>-label" type="text" name="stories_theme_options[contact_items][<?php echo esc_attr( $index ); ?>][label]" value="<?php echo esc_attr( $label ); ?>" placeholder="<?php esc_attr_e( 'Ej. Teléfono de oficina', 'stories' ); ?>">
+		</div>
+		<div class="stories-contact-control">
+			<label for="<?php echo esc_attr( $base ); ?>-value"><?php esc_html_e( 'Dato', 'stories' ); ?></label>
+			<textarea id="<?php echo esc_attr( $base ); ?>-value" name="stories_theme_options[contact_items][<?php echo esc_attr( $index ); ?>][value]" rows="2"><?php echo esc_textarea( $value ); ?></textarea>
+		</div>
+		<div class="stories-contact-control">
+			<label for="<?php echo esc_attr( $base ); ?>-url"><?php esc_html_e( 'Enlace opcional', 'stories' ); ?></label>
+			<input id="<?php echo esc_attr( $base ); ?>-url" type="url" name="stories_theme_options[contact_items][<?php echo esc_attr( $index ); ?>][url]" value="<?php echo esc_attr( $url ); ?>" placeholder="https://">
+		</div>
+		<button type="button" class="button button-link-delete stories-contact-remove" data-contact-remove aria-label="<?php esc_attr_e( 'Eliminar dato de contacto', 'stories' ); ?>">
+			<?php esc_html_e( 'Eliminar', 'stories' ); ?>
+		</button>
 	</div>
 	<?php
 }

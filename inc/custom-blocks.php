@@ -77,7 +77,7 @@ function custom_wp_block_search($block_content, $block)
     if ($block['blockName'] === 'core/search') {
         ob_start();
         ?>
-        <form role="search" method="get" action="<?php echo home_url('/'); ?>" class="stories-block-search">
+        <form role="search" method="get" action="<?php echo esc_url( stories_add_language_query_arg( home_url( '/' ) ) ); ?>" class="stories-block-search">
             <div class="stories-block-search__inside-wrapper ">
                 <input class="stories-block-search__input"
                     id="<?php echo esc_attr(wp_unique_id('stories-block-search__input-')); ?>"

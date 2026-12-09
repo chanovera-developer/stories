@@ -303,7 +303,7 @@ if ( ! function_exists( 'stories_breadcrumbs' ) ) :
 		if ( is_front_page() || is_home() ) {
 			$items[] = sprintf(
 				'<li class="stories-breadcrumbs-item"><a href="%1$s">%2$s <span>%3$s</span></a></li>',
-				esc_url( home_url( '/' ) ),
+				esc_url( stories_get_current_language_home_url() ),
 				$home_icon,
 				esc_html__( 'Inicio', 'stories' )
 			);
@@ -327,7 +327,7 @@ if ( ! function_exists( 'stories_breadcrumbs' ) ) :
 			// Home Link
 			$items[] = sprintf(
 				'<li class="stories-breadcrumbs-item"><a href="%1$s">%2$s <span>%3$s</span></a></li>',
-				esc_url( home_url( '/' ) ),
+				esc_url( stories_get_current_language_home_url() ),
 				$home_icon,
 				esc_html__( 'Inicio', 'stories' )
 			);

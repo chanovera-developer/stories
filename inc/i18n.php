@@ -102,6 +102,187 @@ function stories_get_current_language() {
 }
 
 /**
+ * Get a post or page permalink for the requested language when a translation is linked.
+ *
+ * @param int    $post_id Post or page ID.
+ * @param string $language Language code.
+ * @return string
+ */
+function stories_get_permalink_for_language( $post_id, $language ) {
+	$post_id = absint( $post_id );
+	$post    = get_post( $post_id );
+
+	if ( ! $post || ! in_array( $language, array( 'es', 'en' ), true ) ) {
+		return home_url( '/' );
+	}
+
+	if ( function_exists( 'pll_get_post' ) ) {
+		$translated_id = pll_get_post( $post_id, $language );
+		if ( $translated_id ) {
+			return get_permalink( $translated_id );
+		}
+	}
+
+	$post_language = get_post_meta( $post_id, '_stories_post_lang', true );
+	if ( ! in_array( $post_language, array( 'es', 'en' ), true ) ) {
+		$post_language = stories_get_default_language();
+	}
+
+	if ( $post_language === $language ) {
+		return get_permalink( $post_id );
+	}
+
+	$linked_id = absint( get_post_meta( $post_id, '_stories_translation_of', true ) );
+	if ( $linked_id && get_post_status( $linked_id ) && get_post_type( $linked_id ) === $post->post_type ) {
+		$linked_language = get_post_meta( $linked_id, '_stories_post_lang', true );
+		if ( ! in_array( $linked_language, array( 'es', 'en' ), true ) ) {
+			$linked_language = stories_get_default_language();
+		}
+
+		if ( $linked_language === $language ) {
+			return get_permalink( $linked_id );
+		}
+	}
+
+	return get_permalink( $post_id );
+}
+
+/**
+ * Add the custom language parameter to an internal URL when Polylang is not handling it.
+ *
+ * @param string $url URL to update.
+ * @param string $language Language code.
+ * @return string
+ */
+function stories_add_language_query_arg( $url, $language = '' ) {
+	if ( ! stories_is_multilingual_enabled() || function_exists( 'pll_current_language' ) ) {
+		return $url;
+	}
+
+	if ( ! in_array( $language, array( 'es', 'en' ), true ) ) {
+		$language = stories_get_current_language();
+	}
+
+	return in_array( $language, array( 'es', 'en' ), true ) ? add_query_arg( 'lang', $language, $url ) : $url;
+}
+
+/**
+ * Get the front page URL for the active language.
+ *
+ * @return string
+ */
+function stories_get_current_language_home_url() {
+	$language = stories_get_current_language();
+
+	if ( function_exists( 'pll_home_url' ) ) {
+		return pll_home_url( $language );
+	}
+
+	$home_url = home_url( '/' );
+	$front_id = absint( get_option( 'page_on_front' ) );
+
+	if ( 'page' === get_option( 'show_on_front' ) && $front_id ) {
+		$home_url = stories_get_permalink_for_language( $front_id, $language );
+	}
+
+	return stories_add_language_query_arg( $home_url, $language );
+}
+
+/**
+ * Translate standard widget headings when the English sidebar uses shared widgets.
+ *
+ * @param string $title Widget title.
+ * @return string
+ */
+function stories_translate_widget_title( $title ) {
+	if ( 'en' !== stories_get_current_language() ) {
+		return $title;
+	}
+
+	$translations = array(
+		'Entradas recientes'    => 'Recent Posts',
+		'Comentarios recientes' => 'Recent Comments',
+		'Archivos'               => 'Archives',
+		'Categorías'             => 'Categories',
+	);
+
+	return isset( $translations[ $title ] ) ? $translations[ $title ] : $title;
+}
+add_filter( 'widget_title', 'stories_translate_widget_title', 20 );
+
+/**
+ * Translate standard headings stored inside shared block widgets.
+ *
+ * @param string $content Block widget content.
+ * @return string
+ */
+function stories_translate_widget_block_content( $content ) {
+	if ( 'en' !== stories_get_current_language() || ! is_string( $content ) ) {
+		return $content;
+	}
+
+	$translations = array(
+		'Entradas recientes'    => 'Recent Posts',
+		'Comentarios recientes' => 'Recent Comments',
+		'Archivos'               => 'Archives',
+		'Categorías'             => 'Categories',
+	);
+
+	$translated_content = preg_replace_callback(
+		'/(<h[1-6]\b[^>]*>)(.*?)(<\/h[1-6]>)/is',
+		function ( $matches ) use ( $translations ) {
+			$title = trim( wp_strip_all_tags( $matches[2] ) );
+			if ( ! isset( $translations[ $title ] ) ) {
+				return $matches[0];
+			}
+
+			return $matches[1] . esc_html( $translations[ $title ] ) . $matches[3];
+		},
+		$content
+	);
+
+	return is_string( $translated_content ) ? $translated_content : $content;
+}
+add_filter( 'widget_block_content', 'stories_translate_widget_block_content', 20 );
+
+/**
+ * Translate Spanish month names in archive widget links on English pages.
+ *
+ * @param string $link_html Archive link markup.
+ * @return string
+ */
+function stories_translate_archive_month_link( $link_html ) {
+	if ( 'en' !== stories_get_current_language() ) {
+		return $link_html;
+	}
+
+	$months = array(
+		'enero'      => 'January',
+		'febrero'    => 'February',
+		'marzo'      => 'March',
+		'abril'      => 'April',
+		'mayo'       => 'May',
+		'junio'      => 'June',
+		'julio'      => 'July',
+		'agosto'     => 'August',
+		'septiembre' => 'September',
+		'octubre'    => 'October',
+		'noviembre'  => 'November',
+		'diciembre'  => 'December',
+	);
+
+	return preg_replace_callback(
+		'/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/iu',
+		function ( $matches ) use ( $months ) {
+			$month = strtolower( $matches[0] );
+			return isset( $months[ $month ] ) ? $months[ $month ] : $matches[0];
+		},
+		$link_html
+	);
+}
+add_filter( 'get_archives_link', 'stories_translate_archive_month_link', 20 );
+
+/**
  * Filter WordPress determine_locale to switch locale dynamically.
  *
  * @param string $locale Current locale.
@@ -210,6 +391,8 @@ function stories_get_translations( $lang ) {
 				'placeholder:::Buscar &hellip;'                                                                                                                                                                         => 'Search &hellip;',
 				'Main header'                                                                                                                                                                                           => 'Main header',
 				'Home'                                                                                                                                                                                                  => 'Home',
+				'Biografía'                                                                                                                                                                                             => 'Biography',
+				'Cursos'                                                                                                                                                                                                => 'Courses',
 				'Skip to content'                                                                                                                                                                                       => 'Skip to content',
 				'Open search'                                                                                                                                                                                           => 'Open search',
 				'Close mobile search'                                                                                                                                                                                   => 'Close mobile search',
@@ -813,6 +996,9 @@ function stories_language_switcher() {
 		$url_en = add_query_arg( 'lang', 'en' );
 	}
 
+	$url_es = stories_add_language_query_arg( $url_es, 'es' );
+	$url_en = stories_add_language_query_arg( $url_en, 'en' );
+
 	$languages = array(
 		'es' => array(
 			'code' => 'es',
@@ -1057,6 +1243,13 @@ function stories_handle_clone_post_translation() {
 		}
 	}
 
+	$meta_keys = apply_filters( 'stories_clone_post_meta_keys', array(), $post_id, $original );
+	foreach ( array_unique( $meta_keys ) as $meta_key ) {
+		foreach ( get_post_meta( $post_id, $meta_key, false ) as $meta_value ) {
+			add_post_meta( $cloned_id, $meta_key, $meta_value );
+		}
+	}
+
 	// Set bidirectional language pairing
 	update_post_meta( $cloned_id, '_stories_post_lang', $target_lang );
 	update_post_meta( $cloned_id, '_stories_translation_of', $post_id );
@@ -1255,6 +1448,62 @@ function stories_filter_queries_by_language( $query ) {
 add_action( 'pre_get_posts', 'stories_filter_queries_by_language', 20 );
 
 /**
+ * Return published posts in the active language for taxonomy widgets.
+ *
+ * @return int[]
+ */
+function stories_get_current_language_post_ids() {
+	static $post_ids = null;
+
+	if ( null !== $post_ids ) {
+		return $post_ids;
+	}
+
+	$post_ids = get_posts(
+		array(
+			'post_type'              => 'post',
+			'post_status'            => 'publish',
+			'numberposts'            => -1,
+			'fields'                 => 'ids',
+			'no_found_rows'          => true,
+			'suppress_filters'       => false,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+		)
+	);
+
+	$post_ids = array_values( array_map( 'absint', $post_ids ) );
+
+	return $post_ids;
+}
+
+/**
+ * Limit front-end category and tag widgets to terms used by posts in the active language.
+ *
+ * @param array        $args      Term query arguments.
+ * @param string|array $taxonomies Taxonomy names.
+ * @return array
+ */
+function stories_filter_terms_by_language( $args, $taxonomies ) {
+	if ( is_admin() || ! stories_is_multilingual_enabled() || function_exists( 'pll_current_language' ) ) {
+		return $args;
+	}
+
+	$taxonomies = (array) $taxonomies;
+	if ( ! array_intersect( array( 'category', 'post_tag' ), $taxonomies ) || ! empty( $args['object_ids'] ) ) {
+		return $args;
+	}
+
+	$args['object_ids'] = stories_get_current_language_post_ids();
+	if ( empty( $args['object_ids'] ) ) {
+		$args['object_ids'] = array( 0 );
+	}
+
+	return $args;
+}
+add_filter( 'get_terms_args', 'stories_filter_terms_by_language', 20, 2 );
+
+/**
  * Add language filter tabs at the top of admin post and page lists.
  *
  * @param array $views Existing views.
@@ -1404,6 +1653,10 @@ add_filter( 'page_row_actions', 'stories_admin_post_row_actions', 10, 2 );
  * @return array Modified columns.
  */
 function stories_add_translation_admin_column( $columns ) {
+	if ( isset( $columns['stories_trans'] ) ) {
+		return $columns;
+	}
+
 	$new_columns = array();
 	foreach ( $columns as $key => $val ) {
 		$new_columns[ $key ] = $val;
@@ -1676,7 +1929,9 @@ function stories_register_translation_columns_for_all_post_types() {
 	$post_types = get_post_types( array( 'public' => true ), 'names' );
 	foreach ( $post_types as $pt ) {
 		add_filter( "manage_{$pt}_posts_columns", 'stories_add_translation_admin_column' );
-		add_action( "manage_{$pt}_posts_custom_column", 'stories_display_translation_admin_column', 10, 2 );
+		if ( 'page' !== $pt ) {
+			add_action( "manage_{$pt}_posts_custom_column", 'stories_display_translation_admin_column', 10, 2 );
+		}
 	}
 	add_filter( 'manage_pages_columns', 'stories_add_translation_admin_column' );
 	add_action( 'manage_pages_custom_column', 'stories_display_translation_admin_column', 10, 2 );
