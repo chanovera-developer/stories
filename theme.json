@@ -270,6 +270,31 @@
 							"fontFamily": "\"Fira Code\""
 						}
 					]
+				},
+				{
+					"name": "Libre Baskerville",
+					"slug": "libre-baskerville",
+					"fontFamily": "\"Libre Baskerville\", serif",
+					"fontFace": [
+						{
+							"src": [
+								"file:./assets/fonts/libre-baskerville/LibreBaskerville-Regular.woff2"
+							],
+							"fontWeight": "400 700",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"fontFamily": "\"Libre Baskerville\""
+						},
+						{
+							"src": [
+								"file:./assets/fonts/libre-baskerville/LibreBaskerville-Italic.woff2"
+							],
+							"fontWeight": "400 700",
+							"fontStyle": "italic",
+							"fontDisplay": "swap",
+							"fontFamily": "\"Libre Baskerville\""
+						}
+					]
 				}
 			]
 		},
