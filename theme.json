@@ -270,6 +270,22 @@
 							"fontFamily": "\"Fira Code\""
 						}
 					]
+				},
+				{
+					"name": "Wire One",
+					"slug": "wire-one",
+					"fontFamily": "\"Wire One\", sans-serif",
+					"fontFace": [
+						{
+							"src": [
+								"file:./assets/fonts/wire-one/WireOne-Regular.woff2"
+							],
+							"fontWeight": "400",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"fontFamily": "\"Wire One\""
+						}
+					]
 				}
 			]
 		},
