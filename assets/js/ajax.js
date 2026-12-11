@@ -3,7 +3,7 @@
  * Handles dynamic content loading via WordPress AJAX API.
  */
 
-(function($) {
+(function() {
     'use strict';
 
     window.StoriesAJAX = {
@@ -15,30 +15,42 @@
          * @param {function} callback - Function called with AJAX response
          */
         filterStories: function(postType, page, callback) {
-            if (typeof storiesAjax === 'undefined') {
+            if (typeof window.storiesAjax === 'undefined') {
                 console.error('storiesAjax is not defined');
                 return;
             }
 
-            $.ajax({
-                url: storiesAjax.ajax_url,
-                type: 'POST',
-                data: {
-                    action: 'stories_filter_posts',
-                    nonce: storiesAjax.nonce,
-                    post_type: postType || 'post',
-                    page: page || 1
+            const data = new URLSearchParams({
+                action: 'stories_filter_posts',
+                nonce: window.storiesAjax.nonce,
+                post_type: postType || 'post',
+                page: String(page || 1)
+            });
+
+            return fetch(window.storiesAjax.ajax_url, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
                 },
-                success: function(response) {
+                body: data.toString()
+            })
+                .then(function(response) {
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status);
+                    }
+
+                    return response.json();
+                })
+                .then(function(response) {
                     if (response.success && typeof callback === 'function') {
                         callback(response.data);
                     }
-                },
-                error: function(xhr, status, error) {
+                })
+                .catch(function(error) {
                     console.error('Stories AJAX Error:', error);
-                }
-            });
+                });
         }
     };
 
-})(jQuery);
+})();

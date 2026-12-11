@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function stories_localize_ajax_script() {
 	if ( file_exists( STORIES_DIR . '/assets/js/ajax.js' ) ) {
-		stories_enqueue_script( 'stories-ajax', '/assets/js/ajax.js', array( 'jquery', 'stories-main' ), true );
+		stories_enqueue_script( 'stories-ajax', '/assets/js/ajax.js', array( 'stories-main' ), true );
 	}
 }
 add_action( 'wp_enqueue_scripts', 'stories_localize_ajax_script' );
