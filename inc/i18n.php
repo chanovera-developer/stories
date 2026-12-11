@@ -189,22 +189,38 @@ function stories_get_current_language_home_url() {
 }
 
 /**
- * Translate standard widget headings when the English sidebar uses shared widgets.
+ * Get standard widget heading translations for the active language.
+ *
+ * @return array<string, string>
+ */
+function stories_get_widget_heading_translations() {
+	$translations = array(
+		'en' => array(
+			'Entradas recientes'    => 'Recent Posts',
+			'Comentarios recientes' => 'Recent Comments',
+			'Archivos'              => 'Archives',
+			'Categorías'            => 'Categories',
+		),
+		'es' => array(
+			'Recent Posts'    => 'Entradas recientes',
+			'Recent Comments' => 'Comentarios recientes',
+			'Archives'        => 'Archivos',
+			'Categories'      => 'Categorías',
+		),
+	);
+
+	$language = stories_get_current_language();
+	return isset( $translations[ $language ] ) ? $translations[ $language ] : array();
+}
+
+/**
+ * Translate standard widget headings to the active language.
  *
  * @param string $title Widget title.
  * @return string
  */
 function stories_translate_widget_title( $title ) {
-	if ( 'en' !== stories_get_current_language() ) {
-		return $title;
-	}
-
-	$translations = array(
-		'Entradas recientes'    => 'Recent Posts',
-		'Comentarios recientes' => 'Recent Comments',
-		'Archivos'               => 'Archives',
-		'Categorías'             => 'Categories',
-	);
+	$translations = stories_get_widget_heading_translations();
 
 	return isset( $translations[ $title ] ) ? $translations[ $title ] : $title;
 }
@@ -217,16 +233,14 @@ add_filter( 'widget_title', 'stories_translate_widget_title', 20 );
  * @return string
  */
 function stories_translate_widget_block_content( $content ) {
-	if ( 'en' !== stories_get_current_language() || ! is_string( $content ) ) {
+	if ( ! is_string( $content ) ) {
 		return $content;
 	}
 
-	$translations = array(
-		'Entradas recientes'    => 'Recent Posts',
-		'Comentarios recientes' => 'Recent Comments',
-		'Archivos'               => 'Archives',
-		'Categorías'             => 'Categories',
-	);
+	$translations = stories_get_widget_heading_translations();
+	if ( empty( $translations ) ) {
+		return $content;
+	}
 
 	$translated_content = preg_replace_callback(
 		'/(<h[1-6]\b[^>]*>)(.*?)(<\/h[1-6]>)/is',
