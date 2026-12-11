@@ -249,19 +249,26 @@ add_action( 'wp_update_nav_menu_item', 'stories_save_menu_item_icon', 10, 3 );
  * @return string Menu item title with its optional icon.
  */
 function stories_render_menu_item_icon( $title, $item, $args, $depth ) {
+	$is_social_menu = isset( $args->theme_location ) && 'social' === $args->theme_location;
 	$stored_icon = get_post_meta( $item->ID, '_stories_menu_icon', true );
-	if ( ! is_string( $stored_icon ) ) {
-		return $title;
-	}
+	$icon_key    = is_string( $stored_icon ) ? sanitize_key( $stored_icon ) : '';
+	$icons       = stories_get_svg_icons();
 
-	$icon_key = sanitize_key( $stored_icon );
-	$icons    = stories_get_svg_icons();
+	if ( ! isset( $icons[ $icon_key ] ) && $is_social_menu ) {
+		$icon_key = stories_get_social_menu_icon_key( isset( $item->url ) ? $item->url : '' );
+	}
 
 	if ( ! isset( $icons[ $icon_key ] ) ) {
 		return $title;
 	}
 
-	return '<span class="stories-menu-item-icon" aria-hidden="true">' . stories_get_icon( $icon_key ) . '</span>' . $title;
+	$icon_markup = '<span class="stories-menu-item-icon" aria-hidden="true">' . stories_get_icon( $icon_key ) . '</span>';
+
+	if ( $is_social_menu ) {
+		return $icon_markup . '<span class="screen-reader-text">' . esc_html( wp_strip_all_tags( $title ) ) . '</span>';
+	}
+
+	return $icon_markup . $title;
 }
 add_filter( 'nav_menu_item_title', 'stories_render_menu_item_icon', 30, 4 );
 

@@ -94,6 +94,7 @@ Sistema de reacciones sin plugins externos:
 | Función | Descripción |
 |---------|------------|
 | **Preload de CSS crítico** | Inyecta `<link rel="preload">` para `main.css` en el `<head>` para mejorar el FCP. |
+| **Fuentes seleccionadas** | El frontend genera las reglas `@font-face` y precarga sólo las familias elegidas para títulos, texto y código. El panel de tipografía sigue cargando todas para las vistas previas. |
 | **Defer de scripts** | Añade el atributo `defer` automáticamente a todos los scripts del tema, eliminando JavaScript que bloquee el renderizado. |
 | **CSS asíncrono** | Los estilos no críticos (`comments.css`, `related.css`) se cargan de forma asíncrona con `media="print" onload`. |
 | **Versionado por mtime** | Los assets CSS/JS se versionan con `filemtime()` para cache-busting automático. |
@@ -134,7 +135,7 @@ El estilo activo se aplica como clase CSS al `<body>` (`pagination-style-*`) y a
 - **Menús de navegación registrados**: `primary`, `footer`, `social`, `footer-1`, `footer-2`, `footer-3`.
 - **Logo personalizado** en cabecera (flexible en ancho y alto) y en footer (subido vía Media Library).
 - **Soporte SVG**: Carga de SVG en la Biblioteca de Medios habilitada nativamente, con fix de MIME type.
-- **Iconos SVG inline**: Sistema nativo en `inc/icons.php` mediante `stories_get_svg()` / `stories_get_icon()`.
+- **Iconos SVG inline**: Sistema nativo en `inc/icons.php` mediante `stories_get_svg()` / `stories_get_icon()`. El menú social renderiza los iconos en línea automáticamente según la URL, sin elegirlos manualmente.
 - **Comentarios HTML5** con formulario estilizado y avatar a 70px.
 - **Perfil de autor enriquecido**: avatar propio seleccionado desde la biblioteca local de medios y una lista de enlaces a redes sociales, administrables desde el perfil de cada usuario.
 - **Badges de formato** de entrada con icono SVG junto a cada tarjeta del loop.

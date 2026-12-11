@@ -209,6 +209,22 @@ function stories_get_font_monospace() {
 }
 
 /**
+ * Get the unique fonts selected for the frontend typography roles.
+ *
+ * @return string[] Selected font slugs.
+ */
+function stories_get_selected_font_slugs() {
+	$slugs = array(
+		stories_get_font_headings(),
+		stories_get_font_body(),
+		stories_get_font_monospace(),
+	);
+	$slugs = array_map( 'sanitize_key', array_filter( $slugs, 'is_string' ) );
+
+	return array_values( array_unique( array_filter( $slugs ) ) );
+}
+
+/**
  * Get clean CSS font-family definition for a given font slug.
  *
  * @param string $slug Font slug.
@@ -236,23 +252,31 @@ function stories_get_font_family_css( $slug ) {
 }
 
 /**
- * Generate CSS @font-face rules for all registered fonts in assets/fonts.
+ * Generate CSS @font-face rules for selected fonts.
  *
+ * @param string[]|null $font_slugs Font slugs to include. Defaults to selected frontend fonts.
  * @return string CSS @font-face rules.
  */
-function stories_generate_font_faces_css() {
-	$fonts = stories_get_registered_fonts();
-	$css   = '';
+function stories_generate_font_faces_css( $font_slugs = null ) {
+	$fonts             = stories_get_registered_fonts();
+	$font_slugs         = null === $font_slugs ? stories_get_selected_font_slugs() : $font_slugs;
+	$selected_font_keys = array_fill_keys(
+		array_map( 'sanitize_key', array_filter( $font_slugs, 'is_string' ) ),
+		true
+	);
+	$css                = '';
 
-	// Font metric override for zero Cumulative Layout Shift (CLS) on swap
-	$css .= "@font-face {\n";
-	$css .= "\tfont-family: 'Manrope-Fallback';\n";
-	$css .= "\tsrc: local('Arial');\n";
-	$css .= "\tascent-override: 104.5%;\n";
-	$css .= "\tdescent-override: 27.5%;\n";
-	$css .= "\tline-gap-override: 0%;\n";
-	$css .= "\tsize-adjust: 99.5%;\n";
-	$css .= "}\n";
+	if ( isset( $selected_font_keys['manrope'] ) ) {
+		// Font metric override for zero Cumulative Layout Shift (CLS) on swap.
+		$css .= "@font-face {\n";
+		$css .= "\tfont-family: 'Manrope-Fallback';\n";
+		$css .= "\tsrc: local('Arial');\n";
+		$css .= "\tascent-override: 104.5%;\n";
+		$css .= "\tdescent-override: 27.5%;\n";
+		$css .= "\tline-gap-override: 0%;\n";
+		$css .= "\tsize-adjust: 99.5%;\n";
+		$css .= "}\n";
+	}
 
 	// Hardcoded reliable mappings for bundled theme fonts.
 	$bundled_fonts = array(
@@ -277,7 +301,7 @@ function stories_generate_font_faces_css() {
 	);
 
 	foreach ( $bundled_fonts as $slug => $data ) {
-		if ( file_exists( STORIES_DIR . $data['file'] ) ) {
+		if ( isset( $selected_font_keys[ $slug ] ) && file_exists( STORIES_DIR . $data['file'] ) ) {
 			$url  = STORIES_URI . $data['file'];
 			$css .= "@font-face {\n";
 			$css .= "\tfont-family: '{$data['family']}';\n";
@@ -291,7 +315,7 @@ function stories_generate_font_faces_css() {
 
 	// Additional dynamic fonts scanned from assets/fonts.
 	foreach ( $fonts as $slug => $font_data ) {
-		if ( isset( $bundled_fonts[ $slug ] ) ) {
+		if ( isset( $bundled_fonts[ $slug ] ) || ! isset( $selected_font_keys[ $slug ] ) ) {
 			continue;
 		}
 
@@ -345,7 +369,7 @@ function stories_generate_typography_css() {
 
 	$registered = stories_get_registered_fonts();
 
-	$css  = stories_generate_font_faces_css();
+	$css  = stories_generate_font_faces_css( stories_get_selected_font_slugs() );
 	$css .= ":root {\n";
 
 	// Output fallback preset variables for all registered fonts.
@@ -405,13 +429,33 @@ function stories_enqueue_typography_styles() {
 add_action( 'wp_enqueue_scripts', 'stories_enqueue_typography_styles', 21 );
 
 /**
- * Preload primary critical font (Manrope) in <head> for fast FCP/LCP and seamless swap.
+ * Preload selected heading and body fonts for fast FCP/LCP and seamless swap.
  */
 function stories_preload_critical_fonts() {
-	$font_path = STORIES_DIR . '/assets/fonts/manrope/Manrope-VariableFont_wght.woff2';
-	if ( file_exists( $font_path ) ) {
-		$font_url = STORIES_URI . '/assets/fonts/manrope/Manrope-VariableFont_wght.woff2';
-		echo '<link rel="preload" href="' . esc_url( $font_url ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+	$font_paths = array(
+		'manrope'             => '/assets/fonts/manrope/Manrope-VariableFont_wght.woff2',
+		'montserrat'          => '/assets/fonts/montserrat/montserrat-v25-latin-regular.woff2',
+		'bricolage-grotesque' => '/assets/fonts/bricolage-grotesque/BricolageGrotesque[opsz,wdth,wght].woff2',
+		'fira-code'           => '/assets/fonts/fira-code/FiraCode-VariableFont_wght.woff2',
+		'libre-baskerville'   => '/assets/fonts/libre-baskerville/LibreBaskerville-Regular.woff2',
+	);
+	$critical_fonts = array_unique(
+		array(
+			stories_get_font_headings(),
+			stories_get_font_body(),
+		)
+	);
+
+	foreach ( $critical_fonts as $slug ) {
+		if ( ! isset( $font_paths[ $slug ] ) ) {
+			continue;
+		}
+
+		$font_path = STORIES_DIR . $font_paths[ $slug ];
+		if ( file_exists( $font_path ) ) {
+			$font_url = STORIES_URI . $font_paths[ $slug ];
+			echo '<link rel="preload" href="' . esc_url( $font_url ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+		}
 	}
 }
 add_action( 'wp_head', 'stories_preload_critical_fonts', 1 );
@@ -426,7 +470,7 @@ function stories_admin_typography_styles( $hook ) {
 		return;
 	}
 
-	$font_faces = stories_generate_font_faces_css();
+	$font_faces = stories_generate_font_faces_css( array_keys( stories_get_registered_fonts() ) );
 	if ( ! empty( $font_faces ) ) {
 		wp_add_inline_style( 'stories-admin-options', $font_faces );
 	}
@@ -479,6 +523,28 @@ function stories_override_theme_json_typography( $theme_json ) {
 			),
 		),
 	);
+
+	if ( ! is_admin() && ( ! function_exists( 'wp_is_rest_endpoint' ) || ! wp_is_rest_endpoint() ) ) {
+		$registered_fonts = stories_get_registered_fonts();
+		$selected_slugs   = stories_get_selected_font_slugs();
+		$font_families    = array();
+
+		foreach ( $registered_fonts as $slug => $font ) {
+			if ( ! in_array( $slug, $selected_slugs, true ) ) {
+				continue;
+			}
+
+			$font_families[] = array(
+				'name'       => isset( $font['name'] ) ? $font['name'] : $slug,
+				'slug'       => $slug,
+				'fontFamily' => isset( $font['fontFamily'] ) ? $font['fontFamily'] : stories_get_font_family_css( $slug ),
+				// Stories outputs these faces itself, limited to selected fonts.
+				'fontFace'   => array(),
+			);
+		}
+
+		$new_data['settings']['typography']['fontFamilies'] = $font_families;
+	}
 
 	$result     = $theme_json->update_with( $new_data );
 	$is_running = false;

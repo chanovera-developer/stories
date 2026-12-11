@@ -2423,82 +2423,26 @@ body {
             position: relative;
             display: grid;
             place-items: center;
-            font-size: 0;
             color: var(--color-text-subtle);
             transition: color 0.3s ease;
 
-            &::before {
-                position: relative;
-                content: '';
-                display: block;
+            &:hover {
+                color: var(--color-primary);
+            }
+
+            & .stories-menu-item-icon {
+                display: inline-flex;
                 width: 1.25rem;
                 height: 1.25rem;
-                transition: background-color .3s ease-in-out;
-                background-color: currentColor;
-                -webkit-mask-size: contain;
-                mask-size: contain;
-                -webkit-mask-repeat: no-repeat;
-                mask-repeat: no-repeat;
-                -webkit-mask-position: center;
-                mask-position: center;
+                align-items: center;
+                justify-content: center;
+                margin: 0;
             }
 
-            &:hover::before {
-                background-color: var(--color-primary);
-            }
-
-            &[href*="facebook"]::before {
-                mask-image: url('../icons/facebook.svg');
-            }
-
-            &[href*="threads"]::before {
-                mask-image: url('../icons/threads.svg');
-            }
-
-            &[href*="wa.me"]::before,
-            &[href*="whatsapp"]::before {
-                mask-image: url('../icons/whatsapp.svg');
-            }
-
-            &[href*="x.com"]::before,
-            &[href*="twitter"]::before {
-                mask-image: url('../icons/twitter.svg');
-            }
-
-            &[href*="youtube"]::before {
-                mask-image: url('../icons/youtube.svg');
-            }
-
-            &[href*="instagram"]::before {
-                mask-image: url('../icons/instagram.svg');
-            }
-
-            &[href*="google"]::before {
-                mask-image: url('../icons/google.svg');
-            }
-
-            &[href*="tiktok"]::before {
-                mask-image: url('../icons/tiktok.svg');
-            }
-
-            &[href*="linkedin"]::before {
-                mask-image: url('../icons/linkedin.svg');
-            }
-
-            &[href*="flickr"]::before {
-                mask-image: url('../icons/flickr.svg');
-            }
-
-            &[href*="tel"]::before {
-                mask-image: url('../icons/support-phone.svg');
-            }
-
-            &[href*="mailto"]::before {
-                mask-image: url('../icons/mailto.svg');
-            }
-
-            &[href*="maps"]::before {
-                mask-image: url('../icons/map.svg');
+            & .stories-menu-item-icon svg {
+                display: block;
+                width: 100%;
+                height: 100%;
             }
         }
     }
