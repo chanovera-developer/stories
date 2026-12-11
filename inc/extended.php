@@ -471,11 +471,16 @@ function stories_meta_description() {
 	}
 
 	$description = '';
+	$has_custom_description = false;
 
 	if ( is_singular() ) {
 		$post = get_queried_object();
 		if ( $post ) {
-			if ( ! empty( $post->post_excerpt ) ) {
+			$seo_description = stories_get_seo_description( $post->ID );
+			if ( '' !== $seo_description ) {
+				$description = $seo_description;
+				$has_custom_description = true;
+			} elseif ( ! empty( $post->post_excerpt ) ) {
 				$description = $post->post_excerpt;
 			} elseif ( ! empty( $post->post_content ) ) {
 				$description = wp_strip_all_tags( strip_shortcodes( $post->post_content ) );
@@ -507,7 +512,9 @@ function stories_meta_description() {
 	if ( ! empty( $description ) ) {
 		$description = wp_strip_all_tags( $description );
 		$description = preg_replace( '/\s+/', ' ', $description );
-		$description = wp_trim_words( $description, 28, '...' );
+		$description = $has_custom_description
+			? wp_html_excerpt( $description, 300, '…' )
+			: wp_trim_words( $description, 28, '...' );
 		echo '<meta name="description" content="' . esc_attr( trim( $description ) ) . '">' . "\n";
 	}
 }

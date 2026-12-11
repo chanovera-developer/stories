@@ -32,6 +32,7 @@ $stories_includes = array(
 	'/inc/wp-panel.php',      // WordPress admin theme settings panel.
 	'/inc/ajax.php',          // AJAX handlers and script localization.
 	'/inc/i18n.php',          // Multi-language support and switcher.
+	'/inc/seo.php',           // Per-content SEO title and description fields.
 );
 
 foreach ( $stories_includes as $file ) {

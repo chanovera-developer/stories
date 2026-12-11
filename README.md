@@ -106,6 +106,7 @@ Sistema de reacciones sin plugins externos:
 
 ### <img src="./assets/icons/readme/search.svg" width="18" height="18" align="top" alt=""> SEO Automático
 
+- **Título SEO y meta description editables** en el editor para páginas y entradas públicas. Sin un plugin SEO dedicado, los valores personalizados prevalecen sobre los generados automáticamente.
 - **Meta description dinámica** generada automáticamente para posts, páginas, archivos, autores y búsquedas cuando no hay un plugin SEO activo.
 - **Compatibilidad con SEO plugins**: Detecta Yoast, Rank Math, AIOSEO y SEOPress automáticamente y omite su propio meta description para evitar duplicados.
 - **Breadcrumbs semánticos** con soporte para posts, páginas, categorías, etiquetas, taxonomías personalizadas, autores y archivos por fecha. SVG icons nativos en cada separador.
