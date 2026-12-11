@@ -135,6 +135,7 @@ El estilo activo se aplica como clase CSS al `<body>` (`pagination-style-*`) y a
 - **Soporte SVG**: Carga de SVG en la Biblioteca de Medios habilitada nativamente, con fix de MIME type.
 - **Iconos SVG inline**: Sistema nativo en `inc/icons.php` mediante `stories_get_svg()` / `stories_get_icon()`.
 - **Comentarios HTML5** con formulario estilizado y avatar a 70px.
+- **Perfil de autor enriquecido**: avatar propio seleccionado desde la biblioteca local de medios y una lista de enlaces a redes sociales, administrables desde el perfil de cada usuario.
 - **Badges de formato** de entrada con icono SVG junto a cada tarjeta del loop.
 - **Tiempo estimado de lectura** calculado dinámicamente (200 palabras/minuto).
 - **Soporte para Sidebars y Widgets**: Dos áreas de widgets registradas (`sidebar-1` para blog/entradas/archivos y `sidebar-page` para páginas estáticas). Si no contienen widgets, el contenido se expande automáticamente al 100% sin dejar huecos vacíos (`.no-sidebar`); con widgets activos (`.has-sidebar`), activa el layout adaptable de dos columnas con estilo card, squircles, y soporte completo para widgets nativos y bloques de Gutenberg.

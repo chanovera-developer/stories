@@ -28,6 +28,7 @@ $stories_includes = array(
 	'/inc/colors.php',        // Color schemes engine and dynamic palette styles.
 	'/inc/typography.php',    // Typography engine, font discovery, and dynamic typography styles.
 	'/inc/templates.php',     // Custom template tags and helper functions.
+	'/inc/author-profile.php', // Local author avatars and social links.
 	'/inc/wp-panel.php',      // WordPress admin theme settings panel.
 	'/inc/ajax.php',          // AJAX handlers and script localization.
 	'/inc/i18n.php',          // Multi-language support and switcher.
